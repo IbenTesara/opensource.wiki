@@ -22,7 +22,9 @@ This package will follow a semver-like format, `major.minor.patch`, in which:
 - `minor`: Introduces new features and (potential) breaking changes
 - `patch`: Introduces bugfixes and minor non-breaking changes
 
-## Setup
+## Contents
+
+### Setup
 
 In order to use `@ibenvandeveire/ngx-authentication`, we use the `provideNgxAuthenticationConfiguration` provider that requires an implementation of the `NgxAuthenticationAbstractService` to provide the service to the application. We advise you to provide this in the `bootstrapApplication` of your project.
 
