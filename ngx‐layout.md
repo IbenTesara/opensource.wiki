@@ -23,6 +23,24 @@ This package will follow a semver-like format, `major.minor.patch`, in which:
 
 ### Table
 
+Starting off with a simple example, the `ngx-table` works with two primary inputs, the columns and the data inputs.
+
+The columns input expects an array of strings which will represent each column in the table. The keys in this array usually match with properties in the interface of the data you provide to the table, but they do not have to. You can add additional columns that use the entire data object by simply adding keys that are not part of the interface.
+
+The data input provides an array of data that needs to be visualized in the table. Each entry within the array will be represented as a row in the table.
+
+Because of the default templates provided by the table, the above example will render without issues. The table will render the column names as is, so 'name' and 'firstName', and will render the cells as is as well. However, in reality, we want to be able to provide our own templates to each column. We can do this by using the ngx-table-cell.
+
+Each cell can be connected to a column in the columns array by providing the corresponding key to the column input. From here on out, we can overwrite each part of the column by using the headerTmpl, the cellTmpl or footerTmpl templates. Each template is optional and if not provided will default to the default representation.
+
+Using these templates, we can set our own headers and use the property from the data object to render our cells. But, sometimes we don't need a single property or have columns that don't match with any property in the data objects.
+
+In the cellTmpl template we have several props at our disposal to work with. The implicitly provided prop will try to match the column key with a property in the data object. By grabbing the row property, you can use the entire data object. On top of that the index of the row can be used by using the index property.
+
+The ngx-table package comes with two extra cells that are used in common use-cases, being the ngx-date-table-cell and the ngx-currency-cell. These special cells were made to represent date and currency based data; but are optional. For more information about making your own custom cells, see the topic Custom Cells.
+
+***
+
 ### Accordion
 
 The `ngx-accordion` provides a easy to use WCAG/ARIA compliant implementation for an accordion. Its implementation exists of a `NgxAccordionComponent` and a `NgxAccordionItemComponent` component. Both can be imported simultaneously by importing `NgxAccordion`.
@@ -50,6 +68,8 @@ The accordion implementation provides several classes we can use to target eleme
 | ngx-accordion-content | A class set to the content of the accordion item. |
 | ngx-accordion-header  | A class set to the header of the accordion item.  |
 | is-open  | A class set to the header and the content of the accordion item in case the accordion is open.  |
+
+***
 
 ### Configurable layout
 
@@ -132,6 +152,8 @@ By default, `ngx-configurable-layout` always provides minimal styling. Several c
 | ngx-layout-item-disabled       | A class to style the disabled items used in `editable` layouts.             |
 | ngx-layout-grid-inactive-shown | A class given to the container when the inactive items are being shown.     |
 
+***
+
 ### Image marker
 
 The `ngx-image-marker` components provides the ability to visualize and add annotations to an image by using both the [MarkerJs2 and the MarkerLive packages ](https://markerjs.com/).
@@ -171,6 +193,8 @@ We refer to the [styling settings documentation](https://markerjs.com/reference/
 Currently, both the [MarkerJs2 and the MarkerLive packages ](https://markerjs.com/) do not allow for keyboard interaction. Because of that, it is important to correctly inform users about the WCAG/WAI-ARIA implications.
 
 Efforts are being made to improve the WCAG/WAI-ARIA compliance of the package, but no deadline has been set at the time of writing.
+
+***
 
 ### Display content
 The `*\displayContent` directive provides the ability to hide parts of the template based on a loading, error and/or offline status and optionally replace those by default components provided in the application.
@@ -259,6 +283,7 @@ By default, the `aria-live` label gets set to `polite`. You can overwrite this s
 <div *displayContent="{loading: true}; ariaLive:'assertive' ">Hello world!</div>
 ```
 
+***
 
 ### NgxOnlineService
 
