@@ -5,4 +5,5 @@ Welcome to the documentation of all the open-source packages by Iben Van de Veir
 If you have any questions, feel free to open an issue.
 
 Happy building!
+
 Iben Van de Veire
