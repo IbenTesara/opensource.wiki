@@ -51,7 +51,7 @@ The accordion implementation provides several classes we can use to target eleme
 | ngx-accordion-header  | A class set to the header of the accordion item.  |
 | is-open  | A class set to the header and the content of the accordion item in case the accordion is open.  |
 
-### Ngx-Configurable-Layout
+### Configurable layout
 
 The `configurable layout` provides the ability to render components in a grid depending on a provided two dimensional array of keys and corresponding items with a provided template. The combination exists of an `ngx-configurable-layout` and an `ngx-configurable-layout-item`.
 
@@ -132,4 +132,134 @@ By default, `ngx-configurable-layout` always provides minimal styling. Several c
 | ngx-layout-item-disabled       | A class to style the disabled items used in `editable` layouts.             |
 | ngx-layout-grid-inactive-shown | A class given to the container when the inactive items are being shown.     |
 
-### Ngx-Image-Marker
+### Image marker
+
+The `ngx-image-marker` components provides the ability to visualize and add annotations to an image by using both the [MarkerJs2 and the MarkerLive packages ](https://markerjs.com/).
+
+**Important:** Due to the nature of the package and ZoneJS, some of the features from MarkerJs2 are overwritten with an Angular approach, as they currently do not work with ZoneJS.
+
+#### Setup
+
+To setup the `ngx-image-marker`, we simply need to provide an image url to `image` and a description of the image to the `imageDescription` input of the component. From there on out, we can add and visualize annotations to the provided image.
+
+We can switch between edit mode and view mode by using the `canEdit` Input. Simultaneously we can add starter data by providing `startState`.
+
+The `stateUpdated` Output will emit whenever a change has been made to the annotations during edit mode, whilst `markerClicked` will emit whenever a marker is clicked during view mode.
+
+By providing both the `zoomLevels` and the `currentZoomLevel` we can adjust how much you can zoom in on to the image, and at which zoom level you wish the image to be.
+
+Additionally, we can pass a set of `markerTypes` we want the MarkerJs package to be restricted to. It's important to know that we need to provide markers for both the view and the edit mode, given they both use different packages and interfaces; being `marker-live` and `markerjs2` respectively.
+
+#### Styling
+
+By default, `ngx-image-marker` always provides minimal styling from the marker packages. These classes have been set by the `ngx-image-marker` component and match with the corresponding classes of the marker package.
+
+We refer to the [styling settings documentation](https://markerjs.com/reference/interfaces/istylesettings.html) for more information regarding these classes.
+
+| Class                                  |                                         |
+| -------------------------------------- | --------------------------------------- |
+| ngx-image-marker-notes-area            | notesAreaStyleClassName                 |
+| ngx-image-marker-toolbar               | toolbarStyleColorsClassName             |
+| ngx-image-marker-toolbox               | toolboxStyleColorsClassName             |
+| ngx-image-marker-toolbar-button        | toolbarButtonStyleColorsClassName       |
+| ngx-image-marker-toolbar-button-active | toolbarActiveButtonStyleColorsClassName |
+| ngx-image-marker-toolbox-button        | toolboxButtonStyleColorsClassName       |
+| ngx-image-marker-toolbox-button-active | toolboxActiveButtonStyleColorsClassName |
+
+#### Accessibility
+
+Currently, both the [MarkerJs2 and the MarkerLive packages ](https://markerjs.com/) do not allow for keyboard interaction. Because of that, it is important to correctly inform users about the WCAG/WAI-ARIA implications.
+
+Efforts are being made to improve the WCAG/WAI-ARIA compliance of the package, but no deadline has been set at the time of writing.
+
+### Display content
+The `*\displayContent` directive provides the ability to hide parts of the template based on a loading, error and/or offline status and optionally replace those by default components provided in the application.
+
+#### Setup
+
+In order for the directive to function correctly, some base configuration has to be provided. For each status, we can provide a fallback component we wish to render when each of these statuses are true. These components should implement the `NgxDisplayContentComponent` abstract.
+
+Each component is optional and can be overwritten by a custom template where the directive is used.
+
+```ts
+providers: [
+	provideNgxDisplayContentConfiguration({
+		components: {
+			loading: DisplayContentLoadingComponent,
+			error: DisplayContentErrorComponent,
+			offline: DisplayContentOfflineComponent,
+		},
+	}),
+];
+```
+
+Due to the fact that these components are optional, we might provide a loading state to the directive and not have a loading component to show. By default, the directive will then render the initial template. To override this behavior the configuration allows a property `hideWhenNoTemplateProvided` to be set to true, which will hide the initial template instead.
+
+By default, we need to provide the offline condition to the directive ourself in order to display the offline fallback. Because this status, unlike the error and the loading status, is based on a single input; we've provided the ability to automatically listen to the the online status of the application, using the `NgxOnlineService` provided in this package. Setting `listenToOnlineStatus` to true will automatically handle the offline status.
+
+```ts
+providers: [
+	provideNgxDisplayContentConfiguration({
+		hideWhenNoTemplateProvided: true,
+		listenToOnlineStatus: true,
+		components: {
+			loading: DisplayContentLoadingComponent,
+			error: DisplayContentErrorComponent,
+			offline: DisplayContentOfflineComponent,
+		},
+	}),
+];
+```
+
+#### Implementation
+
+Once the initial configuration is provided, we can use the `*\displayContent` directive. This directive is a structural directive and requires an object with the status as an input. The directive has 3 potential statuses to listen to, being `offline`, `loading` and `error`. These statuses are checked in the earlier mentioned order.
+
+As an example, if the application is offline and we automatically listen to the online status, the offline fallback will be shown first; even if the loading status is currently set to true. Once the application is back online, then the loading fallback will be shown. Only then, if the loading status is false, will a potential error fallback be shown based on the error condition.
+
+```html
+<!-- This will not render the provided div, but the provided loading fallback instead -->
+<div *displayContent="{loading: true}">Hello! This content will be rendered when</div>
+
+<!-- This will render the provided div -->
+<div *displayContent="{loading: false}">Hello! This content will be rendered when</div>
+```
+
+#### Override configuration
+
+In certain cases we wish to override the default components we've provided or we wish to provide extra information to the default components. We can use this by providing additional configuration to the `*\displayContent` directive.
+
+Each implementation of the `NgxDisplayContentComponent` comes with a any-typed data Input. We can pass this data to the component by providing this in the configuration object.
+
+```html
+<!-- This will not render the provided div, but the provided error fallback including the provided data-->
+<div *displayContent="{error: true}; condition: {error: {data: 'This is the error'}}">
+	Hello! This content will be rendered when
+</div>
+```
+
+Sometimes, we do not wish to use the default component at all, and want to provide a custom template instead. We can also do this by providing a template in the override configuration.
+
+```html
+<ng-template #errorTmpl> This is our custom error template! </ng-template>
+
+<!-- This will not render the provided div nor the provided fallback component, but will render the errorTmpl above.-->
+<div *displayContent="{error: true}; condition: {error: {template: errorTmpl}}">
+	Hello! This content will be rendered when
+</div>
+```
+
+#### Accessibility
+
+In order to provide a WCAG/ARIA compliant implementation, the `*\displayContent` directive automatically sets the `aria-live` and `aria-busy` labels when needed.
+
+By default, the `aria-live` label gets set to `polite`. You can overwrite this setting using the `ariaLive` property in the override configuration.
+
+```html
+<div *displayContent="{loading: true}; ariaLive:'assertive' ">Hello world!</div>
+```
+
+
+### NgxOnlineService
+
+`ngx-layout` provides a root service `NgxOnlineService` that offers a SSR friendly approach to the online status of the application. Listening to the `online$` Observable will provide you with a simple true or false based on the current status.
