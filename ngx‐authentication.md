@@ -11,7 +11,7 @@ Once provided we can use a wide array of guards, pipes and structural directives
 Install the package first:
 
 ```shell
-npm install @studiohyperdrive/ngx-authentication
+npm install @ibenvandeveire/ngx-authentication
 ```
 
 ## Versioning and build information
