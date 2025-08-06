@@ -9,7 +9,7 @@ At its core, `@ibenvandeveire/ngx-inform` is build to be WCAG and ARIA compliant
 Install the package first:
 
 ```shell
-npm install @studiohyperdrive/ngx-inform
+npm install @ibenvandeveire/ngx-inform
 ```
 
 ## Versioning and build information
