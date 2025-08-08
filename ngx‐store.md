@@ -190,3 +190,131 @@ const storeStateService = new StoreStateService(store);
 const state = storeStateService.state;
 // Contains: isCompleted$, isCompletedLoading$, isCompletedError$ and isCompletedErrorMessage$
 ```
+
+***
+
+### Signals
+
+As `@ngrx`has provided a Signal based store, `@ngx-store` has provided a similar implementation for SignalStores. This process consists of 4 steps, each documented below.
+
+#### Create store
+
+Starting off, we create a store by providing an interface representing the state that the store has to represent.
+
+```ts
+export interface TestState extends NgxSignalStoreState {
+	userName: NgxSignalStoreSlice<string>;
+	zoos: NgxSignalStoreSlice<string[]>;
+	people: NgxSignalStoreSlice<{ id: string; name: string }[]>;
+	team: NgxSignalStoreSlice<{ name: string; }[]>;
+}
+```
+
+In the above example we create a slice for the userName, one for zoos, people and teams. Each slice will have a data property representing the actual data, a loading property and an error property representing the loading and error state of said properties respectively.
+
+Once we defined how the state of the store looks, we create the store using the `createNgxSignalStore` method.
+
+```ts
+export const TestStore = createNgxSignalStore<TestState>({
+	userName: {
+		generator: createNgxSignalStoreSlice<string>,
+	},
+	zoos: {
+		generator: createNgxSignalStoreArraySlice<string[]>,
+    selectId: ( item ) => item,
+    initialData: ['Hannover Zoo']
+	},
+	people: {
+		generator: createNgxSignalStoreArraySlice<{ id: string; name: string }[]>,
+	},
+	team: {
+		generator: createNgxSignalStoreArraySlice<{ name: string }[]>,
+		selectId: (person) => person.name,
+	},
+});
+```
+
+In the above example, we pass the configuration of each slice to the create method, so the store gets created with all the required setup. A configuration unit can have up to three properties, depending on the data it stores.
+
+Every configuration unit has two properties, `generator` and `initialData`. The most obvious of the two is `initialData`, which is the data that will be used to create the state for that slice. When the slice of that state is reset, the slice is also set back to this initial data.
+
+The `generator` property defines which generator we wish to use to create the store slice. Here we have two options `createNgxSignalStoreSlice` and `createNgxSignalStoreArraySlice`, used for non-array and array-based slices respectively. The array-based generator will create several extra methods we can use such as `add`, `remove`, `update` and `prepend`.
+
+If an array type was passed, the configuration item will determine whether a property is defined with the name `id`. If no such property was found in the data, a `selectId` function is required. This function is required as we need a way to uniquely identify an item within the array.
+
+#### Provide store
+
+Once the store is created, we can provide the store to individual components or routes using the `provideNgxSignalStore` method.
+
+```ts
+providers: [provideNgxSignalStore(TestStore)]
+```
+
+#### Inject store
+
+Once you've provided the store, you can inject it using the `injectNxSignalStore` method. Whilst we strongly suggest using the `NgxSignalStoreService`, this can be used in case you want to use the store on a component level only.
+
+```ts
+public store: NgxSignalStore<StoreState> = injectNgxSignalStore(TestStore);
+```
+
+#### Using the store
+
+Once the store has been injected, you can use the store to both view and set the data of the slices. Each slice will have the following properties.
+
+| properties                      |                                                                     |
+| --------------------------- | ------------------------------------------------------------------- |
+| data            | The actual data of the slice                           |
+| loading      | The loading state of the slice           |
+| error        | The error state of the slice        |
+| set | A method that sets the data of the slice |
+| setLoading | A method that sets the loading state of the slice |
+| setError | A method that sets the error state of the slice |
+| reset | A method that resets the data of the slice to the initial state |
+| clear | A method that clears the data of the slice and sets it to undefined|
+
+If the slice was defined with an Array type, additional methods will be available.
+
+| methods                      |                                                                     |
+| --------------------------- | ------------------------------------------------------------------- |
+| add            | A method that adds one or more items to the data of the slice                          |
+| prepend      | A method that adds one or more items to start of the data of the slice          |
+| update        | A method that updates an item in the data of the slice        |
+| remove | A method that removes an item from the data of the slice |
+
+#### Store service
+
+Instead of injecting the store directly into the component, we suggest using the `NgxSignalStoreService` abstract to create a service that will provide a read only version of the store to the UI.
+
+```ts
+@Injectable()
+export class StoreService extends NgxSignalStoreService<TestState> {
+	constructor() {
+    super( TestStore );
+	}
+}
+```
+
+By providing the store in the constructor, we pass the store to the abstract service. Once this is done, you can use the `state` property on the service which will provide you with a readonly version of the state, which can be passed to your components.
+
+#### DispatchDataToSignalStore
+
+Equal to the RXJS solution, the NgxSignalStore also has a util to dispatch data to the store. The `dispatchDataToSignalStore` works in a similar fashion to the `dispatchDataToStore` method mentioned earlier.
+
+```ts
+@Injectable()
+export class StoreService extends NgxSignalStoreService<TestState> {
+	constructor() {
+    super( TestStore );
+	}
+
+	public sayHello(): Observable<void> {
+		return dispatchDataToSignalStore<string>(
+			'hello',
+			of('Hello there!').pipe(delay(500)),
+			this.store
+		);
+	}
+}
+
+```
