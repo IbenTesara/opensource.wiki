@@ -21,6 +21,93 @@ This package will follow a semver-like format, `major.minor.patch`, in which:
 
 ## Contents
 
+### Mobile layout
+
+`NgxMobileLayoutComponent` is an opinionated service-based solution to handling a mobile layout with a header, optional navigation and footer and a flyout ; consisting of a four-step approach.
+
+#### Component
+At the root of the solution lies the `NgxMobileLayoutComponent` component. We **strongly** advise setting this component as the root of your application in the `app.html`. 
+
+This component has a `main`, `header`, `footer`, `nav`, `flyout`-div and a `content`-div with a `router-outlet`. The items within this component have the following classes:
+
+
+| Class                 |                                                   |
+| --------------------- | ------------------------------------------------- |
+| ngx-mobile-layout-main         | A class set to the `main` tag.       |
+| ngx-mobile-layout-header         | A class set to the `header` tag.       |
+| ngx-mobile-layout-navigation         | A class set to the `nav` tag.       |
+| ngx-mobile-layout-content         | A class set to the `content` div.       |
+| ngx-mobile-layout-flyout         | A class set to the `flyout` div.       |
+| ngx-mobile-layout-flyout-in         | A class set to the `flyout` div when it is added to the DOM.       |
+| ngx-mobile-layout-flyout-out         | A class set to the `flyout` div when it is about to be removed from the DOM.       |
+
+#### Configuration
+
+Once the component is set, we can setup a default configuration for which components need to be rendered in each aforementioned tag. We **strongly** recommend providing this configuration in the `app.config.ts`.
+
+Below is an example of a configuration. Every item within the configuration is optional.
+
+```ts
+export const appConfig: ApplicationConfig = {
+	providers: [
+		provideBrowserGlobalErrorListeners(),
+		provideZoneChangeDetection({ eventCoalescing: true }),
+		provideRouter(appRoutes),
+		provideNgxMobileLayoutConfiguration({
+			layout: {
+				header: {
+					main: MainHeaderComponent,
+					right: RightHeaderComponent,
+					left: LeftHeaderComponent,
+				},
+				navigation: NavigationComponent,
+				footer: FooterComponent,
+      },
+      flyoutAnimationDuration: 500
+		}),
+	],
+};
+```
+
+Any component can be provided to these individual items. The header consists of three possible slots, as is classically the case for mobile headers.
+
+By default the `flyoutAnimationDuration` is set to 300ms, but this value can be overwritten in case the animation for the flyout takes more or less time to be displayed.
+
+### Guard
+
+Once the configuration is set, these components will be rendered in their corresponding slots, independent of the router. This ensures that we do not have to worry about these components and can focus on rendering the application as is throughout the rest of its life-time.
+
+That being said, at certain points throughout the application we want to override these components by other setups. For instance, on one page we might not want to show a component in the right slot of the header. We can do this by using the `NgxMobileLayoutGuard`.
+
+In the example below we set a new footer component by providing the `DetailFooterComponent`, and remove the component in the right slot of the header by explicitly setting it to null.
+
+To ensure that we go back to the default configuration after routing away from this route, we provide the `NgxMobileLayoutDefaultGuard`.
+
+```ts
+	{
+				path: 'page2',
+				component: Page2Component,
+				canActivate: [NgxMobileLayoutGuard],
+				canDeActivate: [NgxMobileLayoutDefaultGuard],
+				data: {
+					mobileLayout: {
+						header: {
+							right: null,
+						},
+						footer: DetailFooterComponent
+					},
+				},
+			},
+```
+
+#### Service
+
+Behind the scenes, the aforementioned guards use the `NgxMobileLayoutService` which is used to set the components in the corresponding slots. This service can be used to adjust the layout at any given time.
+
+In order to use the flyout, there is an `openFlyout` and a `closeFlyout` method. These methods allow you to set a component in the flyout, and will ensure that the correct animation classes are set.
+
+***
+
 ### Table
 
 Starting off with a simple example, the `ngx-table` works with two primary inputs, the columns and the data inputs.
