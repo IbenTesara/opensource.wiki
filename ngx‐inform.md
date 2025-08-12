@@ -22,6 +22,71 @@ This package will follow a semver-like format, `major.minor.patch`, in which:
 
 ## Contents
 
+### Toasts
+
+The `NgxToastService` provides a WCAG/ARIA compliant approach to toasts, with the ability to queue toasts by a waiting, ignore or a bundle strategy.
+
+In order to start using the toasts, we have to provide the toast configuration.
+
+#### Configuration
+As a starting point, we provide the necessary configuration to the `NgxToastService`. We **strongly** suggest providing this configuration in the `app.config` file.
+
+```ts
+	provideNgxToastConfiguration({
+			component: ToastComponent,
+			position: 'top-right',
+			maxAmount: {
+				strategy: 'wait',
+				amount: 5,
+			},
+		}),
+```
+
+In the above example, we provide the `ToastComponent` as the component we want to show when displaying a toast. We determine the default position of the toast and a max amount of toasts that can be displayed at the same time is set to 5 toasts, with the remaining toasts being hidden until previous toasts are removed.
+
+The configuration allows for several properties
+
+| Property  |                                                              |
+| --------- | ------------------------------------------------------------ |
+| position      | Where in the UI we wish to display the toasts |
+| component | An implementation of the `NgxToastComponent` used to visualize the toast      |
+| autoClose      | An optional value that determines whether a toast automatically closes, by default `true`.                |
+| maxTime      | The maximum amount of time the toast gets displayed before being removed, by default and at minimum 5000ms |
+| maxAmount      | How many toasts can be shown at the same time and how to handle the remaining toasts, by default there is no maximum |
+| animationTime      | The amount of time needed to display the removal animation, by default 300ms |
+
+##### maxAmount
+For an optimal user experience, we often want to limit the amount of toasts that are visible on the screen. We can do this by applying three strategies.
+
+First of all, the `ignore` strategy does exactly what it says. Once the limit is met, all subsequent toasts will be ignored regardless of whether they have priority or not.
+
+Secondly, the `wait` strategy will instead of ignoring subsequent toasts once the limit is reached, hide them from the user. Once one or more of the already visualized toasts gets removed, the remaining toast(s) will appear.
+
+A final option, `bundle` works in a similar way as the `wait` strategy, except it requires a component to show the remaining amount of toasts. This `bundler` component will then tell the end-user that there are more toasts available, and will allow them to show them all right away.
+
+#### Service
+
+Once the configuration is provided, the `NgxToastService` can be used to show a toast. The `showToast` method will display a toast for you.
+
+The NgxToast interface has the following properties we can use to leverage the toasts
+
+| Property  |                                                              |
+| --------- | ------------------------------------------------------------ |
+| tect      | The text we want to show in the toast |
+| data | An optional set of data we wish to pass to the toast      |
+| configuration  | An optional set of configuration we can pass to the toast                |
+
+##### Configuration
+
+When showing a toast, we can overwrite some of the earlier set default configuration for this specific toast. We can overwrite the component by passing a new component or say that we do not want to automatically remove the toast by setting `autoClose` to false.
+
+The extra property `hasPriority` allows us to determine _where_ the toast needs to be entered. By default, the toasts are amended, meaning that the first shown toast will be displayed first and then the newer ones will be added after them. When the `hasPriority` has been set to true, the toast will automatically take the first spot.
+
+#### Components
+To visualize the toasts in the application, the `NgxToastService` provides the `NgxToastContainerComponent`. Whilst this isn't necessary, you are able to implement this yourself, for ease of use we suggest providing this component the root of the app.
+
+***
+
 ### Modals
 
 The `NgxModalService` provides a WCAG/ARIA compliant approach to the Angular CDK `Dialog` service. It is important to understand that, unlike the Dialog service of the CDK, `ngx-inform` **will enforce WCAG/ARIA compliance**. Because of that, certain configuration of the CDK Dialog becomes mandatory and other options that would result in incompliance have been disabled.
