@@ -5,7 +5,7 @@
 - [Forms (ngx‐forms)](./ngx‐forms)
 - [I18n (ngx‐i18n)](./ngx‐i18n)
 - [Inform (ngx‐inform)](./ngx‐inform)
-  - [Modal]('./ngx-inform-modal.md)
+  - [Modal]('./Modals.md)
 - [Layout (ngx‐layout)](./ngx‐layout)
 - [Store (ngx‐store)](./ngx‐store)
 - [Utils (ngx‐utils)](./ngx‐utils)
