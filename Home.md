@@ -1,9 +1,22 @@
-Hello there!
+# Welcome to @ibenvandeveire/opensource
 
-Welcome to the documentation of all the open-source packages by Iben Van de Veire. In this repository you'll find a whole bunch of Angular and non-Angular based tools that will help you in your endeavors.
+## Message from the creator
+_Hello there!_
 
-If you have any questions, feel free to open an issue.
+_Welcome to the documentation of all the open-source packages created by Iben Van de Veire and collaborators. In this repository you'll find a whole bunch of Angular and non-Angular based tools that will help you in your endeavors._
 
-Happy building!
+_If you have any questions, feel free to open an issue._
+
+_Happy building!_
 
 Iben Van de Veire
+
+## Regarding accessiblity
+> [!Warning]
+> In these packages we aim to provide solutions that are accessible to all users, primarily based but not limited to the guidelines of [W3C](https://www.w3.org/WAI/). Because of that, many of our solutions will require you to provide the necessary accessibility measures and will break during implementation if they are not provided. 
+>
+> 
+> Whilst our intentions are clear and well-intended, we do want to emphasize that:
+> * We are not certified experts in this field and are therefore prone to mistakes and oversights. In case any issues are flagged, we do commit to fixing these as fast as reasonably possible. These issues **will always get prioritized** over new feature requests.
+> * Whilst our aim is to provide accessible components, accessible components alone are **not** a guarantee to an accessible applications. Incorrect use of these components or incorrect implementations of accessibility guidelines throughout the application in general will result in an application that is not accessible. Solely using these components is **not** enough to create an accessible application, and we do not claim otherwise.
+
