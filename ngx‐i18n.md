@@ -1,16 +1,16 @@
-## Introduction
+# Introduction
 `@ibenvandeveire/ngx-i18n` is a lazy-loaded modular approach to i18n.
 
 By splitting up translations in multiple individual files, we have the ability to further separate concerns between features and are able to load translations in a lazy loaded way.
 
 At its core, the package works with `TranslationLoaders` that define which files need to be loaded in and `TranslationLoaderGuards` to know when a `TranslationLoader` needs to load in specific files. When files are shared, the loader will always use the already loaded in file, reducing loading times even further.
 
-## Installation
+# Installation
 ```shell
 npm install @ibenvandeveire/ngx-i18n
 ```
 
-## Versioning
+# Versioning
 
 This package will follow a semver-like format, `major.minor.patch`, in which:
 
@@ -18,76 +18,42 @@ This package will follow a semver-like format, `major.minor.patch`, in which:
 - `minor`: Introduces new features and (potential) breaking changes
 - `patch`: Introduces bugfixes and minor non-breaking changes
 
-## Contents
-### NgxI18nRootService and NgxI18nService
+# Contents
+## NgxI18nRootService and NgxI18nService
 
 As `@ibenvandeveire/ngx-i18n` works with a modular approach, each feature has its own instance of the `NgxI18nService` which contains its own set of translations. When working within a feature and requiring a translation from the translation service, always use this service.
 
 However, the package also has a root service, `NgxI18nRootService`. Because whilst each feature will handle and load its own translations when needed, the application needs one single source of truth to which language is being used. This root service serves as this source of truth, and will also save the current language to the localStorage.
 
-### Setup
+## Setup
 
-#### Module
-In this simple example we'll provide the basic setup for the `NgxI18nModule` approach.
+### Concept
 
-First off, in our root module we provide the `NgxI18nModule` in which we'll configure our basic settings.
+The `ngx-i18n` package allows for multiple translation files to be loaded in for each individual feature. Because of that, we often refer to `translation paths` in the documentation.
+
+These paths are simply a path to a JSON file with translations, ending with a slash.
+
+### Root
+When setting up the `ngx-i18n` package, we start by providing the necessary configuration in the root of the application. We strongly advice to do this in the `app.config.ts``.
 
 ```ts
-@NgModule({
-	imports: [
-		NgxI18nModule.forRoot({
-			defaultLanguage: 'nl',
-			availableLanguages: ['nl', 'fr'],
-			defaultAssetPaths: ['./assets/i18n/shared/', './assets/i18n/ui/'],
+providers:[
+ ...
+		provideNgxI18nConfiguration({
+			defaultAssetPaths: ['./i18n/core/'],
+			availableLanguages: ['en'],
+			defaultLanguage: 'en',
 		}),
-	],
-})
-export class AppModule {}
+ ...
+]
 ```
 
-Next up, we'll take a look at the lazy loaded feature module. In order to then lazy load our translations, we provide a routing module with the `TranslationResolverGuard` on our root path.
+In the above example, we set a few necessary configuration items. We set the default language, the languages available to the application and we add an array of all paths we default to when no paths are provided to the translation loaders.
 
-```ts
-import { NgxI18nTranslationLoaderGuard } from '@ibenvandeveire/ngx-i18n';
+On top of these properties there are also two extra optional parameters we can pass, being `languageRouteParam` and `cacheBust`. The `languageRouteParam` is the parameter used in the route to fill the language in, which defaults to `language`. The `cacheBust` parameter allows for caching to be busted when needed.
 
-const routes = [
-	{
-		path: '',
-		component: FeatureComponent,
-		canActivate: [NgxI18nTranslationLoaderGuard],
-	},
-];
-
-export const FeatureRoutingModule = RoutingModule.forChild(routes);
-```
-
-Afterwards, we setup a translation loader for our feature module we'll lazy load.
-
-```ts
-import { NgxI18nMultiTranslationHttpLoader } from '@ibenvandeveire/ngx-i18n';
-
-export function FeatureTranslationLoader(http: HttpBackend) {
-	return new NgxI18nMultiTranslationHttpLoader(http, [
-		'./assets/i18n/shared/',
-		'./assets/i18n/feature',
-	]);
-}
-```
-
-Which we'll then provide to the `NgxI18nModule` in our feature module
-
-```ts
-@NgModule({
-	imports: [NgxI18nModule.forRoot(FeatureTranslationLoader), FeatureRoutingModule],
-})
-export class FeatureModule {}
-```
-
-With this setup, the translations will be loaded only when navigating to the FeatureModule.
-
-#### Standalone
-
-`ngx-i18n` also works with stand-alone components. In order to provide translations as done using modules, we use the `provideWithTranslations` function. Wrapping a `Route` with this function will provide the translations for said route.
+### Feature
+Once the configuration is provided on the root level, we can now configure translations for individual routes and their children. In the example below we provide the necessary translation paths for the individual route.
 
 ```ts
 export const TestRoutes: Routes = [
@@ -96,12 +62,12 @@ export const TestRoutes: Routes = [
 			path: '',
 			component: TestComponent,
 		},
-		TestTranslationLoader
+		['./i18n/test/', ./i18n/shared/]
 	),
 ];
 ```
 
-### NgxI18nSetLanguageGuard and NgxI18nGuard
+## NgxI18nSetLanguageGuard and NgxI18nGuard
 
 In many applications we want the language parameter to be part of the routing. To do so, `@ibenvandeveire/ngx-i18n` provides two guards, the `NgxI18nSetLanguageGuard` and the `NgxI18nGuard`.
 
