@@ -295,7 +295,7 @@ export class StoreService extends NgxSignalStoreService<TestState> {
 }
 ```
 
-By providing the store in the constructor, we pass the store to the abstract service. Once this is done, you can use the `state` property on the service which will provide you with a readonly version of the state, which can be passed to your components.
+By providing the store in the through the abstract store property, we pass the store to the abstract service. Once this is done, you can use the `state` property on the service which will provide you with a readonly version of the state, which can be passed to your components.
 
 #### DispatchDataToSignalStore
 
@@ -304,9 +304,7 @@ Equal to the RXJS solution, the NgxSignalStore also has a util to dispatch data 
 ```ts
 @Injectable()
 export class StoreService extends NgxSignalStoreService<TestState> {
-	constructor() {
-    super( TestStore );
-	}
+protected override store: NgxSignalStore<TestState> = injectNgxSignalStore(TestStore);
 
 	public sayHello(): Observable<void> {
 		return dispatchDataToSignalStore<string>(
