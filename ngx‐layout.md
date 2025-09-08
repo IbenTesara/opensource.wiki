@@ -1,9 +1,9 @@
-## Introduction
+# Introduction
 In an ever more complex world, modern day applications need to visualize complex datasets in a way that is both easy to understand and easy to interact with. The `ngx-layout` package aims to provide an answer to both common and more complex use-cases, enhancing both the user and the developer experience!
 
 Designed to adapt to your individual needs, this layout package comes with little to no styling up front. Using this approach, there are less restrictions for developers to adjust the styling to your visual identity.
 
-## Installation
+# Installation
 
 Install the package first:
 
@@ -11,7 +11,7 @@ Install the package first:
 npm install @studiohyperdrive/ngx-layout
 ```
 
-## Versioning and build information
+# Versioning and build information
 
 This package will follow a semver-like format, `major.minor.patch`, in which:
 
@@ -19,13 +19,13 @@ This package will follow a semver-like format, `major.minor.patch`, in which:
 - `minor`: Introduces new features and (potential) breaking changes
 - `patch`: Introduces bugfixes and minor non-breaking changes
 
-## Contents
+# Contents
 
-### Mobile layout
+## Mobile layout
 
 `NgxMobileLayoutComponent` is an opinionated service-based solution to handling a mobile layout with a header, optional navigation and footer and a flyout ; consisting of a four-step approach.
 
-#### Component
+### Component
 At the root of the solution lies the `NgxMobileLayoutComponent` component. We **strongly** advise setting this component as the root of your application in the `app.html`. 
 
 This component has a `main`, `header`, `footer`, `nav`, `flyout`-div and a `content`-div with a `router-outlet`. The items within this component have the following classes:
@@ -41,7 +41,7 @@ This component has a `main`, `header`, `footer`, `nav`, `flyout`-div and a `cont
 | ngx-mobile-layout-flyout-in         | A class set to the `flyout` div when it is added to the DOM.       |
 | ngx-mobile-layout-flyout-out         | A class set to the `flyout` div when it is about to be removed from the DOM.       |
 
-#### Configuration
+### Configuration
 
 Once the component is set, we can setup a default configuration for which components need to be rendered in each aforementioned tag. We **strongly** recommend providing this configuration in the `app.config.ts`.
 
@@ -73,7 +73,7 @@ Any component can be provided to these individual items. The header consists of 
 
 By default the `flyoutAnimationDuration` is set to 300ms, but this value can be overwritten in case the animation for the flyout takes more or less time to be displayed.
 
-### Guard
+## Guard
 
 Once the configuration is set, these components will be rendered in their corresponding slots, independent of the router. This ensures that we do not have to worry about these components and can focus on rendering the application as is throughout the rest of its life-time.
 
@@ -100,7 +100,7 @@ To ensure that we go back to the default configuration after routing away from t
 			},
 ```
 
-#### Service
+### Service
 
 Behind the scenes, the aforementioned guards use the `NgxMobileLayoutService` which is used to set the components in the corresponding slots. This service can be used to adjust the layout at any given time.
 
@@ -108,7 +108,7 @@ In order to use the flyout, there is an `openFlyout` and a `closeFlyout` method.
 
 ***
 
-### Table
+## Table
 
 Starting off with a simple example, the `ngx-table` works with two primary inputs, the columns and the data inputs.
 
@@ -128,23 +128,23 @@ The ngx-table package comes with two extra cells that are used in common use-cas
 
 ***
 
-### Accordion
+## Accordion
 
 The `ngx-accordion` provides a easy to use WCAG/ARIA compliant implementation for an accordion. Its implementation exists of a `NgxAccordionComponent` and a `NgxAccordionItemComponent` component. Both can be imported simultaneously by importing `NgxAccordion`.
 
-#### Implementation
+### Implementation
 
 Using the `NgxAccordionComponent` as a container for our accordion items (`NgxAccordionItemComponent`), we are able to provide correct keyboard navigation for end users. Therefore it is important to always warp your items in the container component.
 
 We use content projection to pass the header and the content of each accordion item, by using the `headerTmpl` and `contentTmpl` ng-templates. Both templates allow for fetching the open state of the accordion, by using the $implicit outlet context.
 
-#### Extra configuration
+### Extra configuration
 
 The `NgxAccordionComponent` allows for opening a set of accordion items from the start. This is useful for when you want to open the first item, or specific items in the accordion. By using the `open` property you can either open all items, the first item, a specific item or a set of specific items by passing `all`, `first`, the index of an item or an array of indexes respectively.
 
 An individual `NgxAccordionItemComponent` can also be disabled by providing the `disabled` property. Once disabled, an item's open or closed state cannot be altered by the user. To allow an item to be open from the start and not closeable by the end-user, the `open` property of the `NgxAccordionComponent` will ignore the disabled state of the individual items.
 
-#### Styling
+### Styling
 
 The accordion implementation provides several classes we can use to target elements in the accordion. Internally the `NgxAccordionItemComponent` uses the `details` HTML element.
 
@@ -158,11 +158,11 @@ The accordion implementation provides several classes we can use to target eleme
 
 ***
 
-### Configurable layout
+## Configurable layout
 
 The `configurable layout` provides the ability to render components in a grid depending on a provided two dimensional array of keys and corresponding items with a provided template. The combination exists of an `ngx-configurable-layout` and an `ngx-configurable-layout-item`.
 
-#### Setup
+### Setup
 
 By using content projection, we render our components inside of a `ngx-configurable-layout-item`. Each item requires a `key` as an input, which will be used to match the provided component with the two dimensional array we provide to the `ngx-configurable-layout` component.
 
@@ -170,7 +170,7 @@ This means that the order of rendering is now no longer depended on how you prov
 
 In order to provide an accessible experience for end-users, the earlier mentioned `NgxDragAndDropService` needs to be provided.
 
-#### Accessibility
+### Accessibility
 
 Currently, default texts have been provided for the following languages: Dutch (`nl`), English (`en`), French (`fr`), German (`de`), Spanish (`es`),Portuguese (`pt`), Turkish (`tr`), and Kurdish (`ku`).
 
@@ -180,7 +180,7 @@ By passing an `itemLabel` and a `rowLabel` we can define specific names for the 
 
 The `ngx-configurable-layout-item` also has an optional `label` property which can be used to overwrite both the default and the layout defined label for the item.
 
-#### Static
+### Static
 
 Earlier we mentioned that the layout is build up using a provided two dimensional array. Depending on whether you want this layout to be `static` or `editable`, we provide the array in a different fashion.
 
@@ -188,7 +188,7 @@ When making a `static` layout, the layout itself can not be readjusted on the sp
 
 When the `layoutType` of the `ngx-configurable-layout` is set to `static`, the two dimensional array needs to provided through a `keys` input. This input takes a two dimensional array of key strings that match the ones presented in the template.
 
-#### Editable
+### Editable
 
 Unlike with the `static` layout, the `editable` layout allows the user to readjust on the spot by the end user. This means that the end user can toggle items and ,when enabled, reorder these items through drag and drop. A use-case that fits this approach is a fully configurable dashboard, where an end user can pick and choose which items they wish to see.
 
@@ -200,7 +200,7 @@ If you for some reason do not wish to make an item in the list toggable, you can
 
 By default, the toggle is represented by a default html checkbox in the top right corner of the item. This checkbox has the `ngx-layout-item-toggle` class. This toggle however can be overwritten by using the custom `checkboxTmpl` template.
 
-#### Drag and drop
+### Drag and drop
 
 `ngx-configurable-layout` provides drag and drop through the Angular CDK implementation. By default, the drag and drop functionality is disabled, and can be enabled through `allowDragAndDrop`.
 
@@ -208,7 +208,7 @@ By default, the package uses the demo styling provided by the Angular CDK team. 
 
 When `allowDragAndDrop` is enabled, we can pass a `dropPredicate`. This function is bound to the layout component and will allow you to determine whether dropping an element in a specific spot is allowed by returning true or false. For more information on the predicate, we refer to the CDK Drag and Drop documentation.
 
-#### Item size
+### Item size
 
 To determine how much space an item takes up in the grid, we use the `itemSize` input.
 
@@ -218,13 +218,13 @@ By using the option `fit-content`, the size of the components themselves will de
 
 By using the option `equal`, all items in the entire grid will take up an equal amount of space. This also applies to the height of the elements, but this will require you to set the height of your items to `height:100%` for this to take effect.
 
-#### Gaps
+### Gaps
 
 In order to create spacing between items in the layout, `ngx-configurable-layout` provides two inputs, `columnGap` and `rowGap`.
 
 Both properties expect a CSS based amount (in px, rem, %, etc.) and are both optional. This is the preferred way of adding spacing between your items, as using margins can sometimes create unexpected results due to the CSS Grid based implementation.
 
-#### Styling
+### Styling
 
 By default, `ngx-configurable-layout` always provides minimal styling. Several classes are provided to further style the grid as needed.
 
@@ -241,13 +241,13 @@ By default, `ngx-configurable-layout` always provides minimal styling. Several c
 
 ***
 
-### Image marker
+## Image marker
 
 The `ngx-image-marker` components provides the ability to visualize and add annotations to an image by using both the [MarkerJs2 and the MarkerLive packages ](https://markerjs.com/).
 
 **Important:** Due to the nature of the package and ZoneJS, some of the features from MarkerJs2 are overwritten with an Angular approach, as they currently do not work with ZoneJS.
 
-#### Setup
+### Setup
 
 To setup the `ngx-image-marker`, we simply need to provide an image url to `image` and a description of the image to the `imageDescription` input of the component. From there on out, we can add and visualize annotations to the provided image.
 
@@ -259,7 +259,7 @@ By providing both the `zoomLevels` and the `currentZoomLevel` we can adjust how 
 
 Additionally, we can pass a set of `markerTypes` we want the MarkerJs package to be restricted to. It's important to know that we need to provide markers for both the view and the edit mode, given they both use different packages and interfaces; being `marker-live` and `markerjs2` respectively.
 
-#### Styling
+### Styling
 
 By default, `ngx-image-marker` always provides minimal styling from the marker packages. These classes have been set by the `ngx-image-marker` component and match with the corresponding classes of the marker package.
 
@@ -275,7 +275,7 @@ We refer to the [styling settings documentation](https://markerjs.com/reference/
 | ngx-image-marker-toolbox-button        | toolboxButtonStyleColorsClassName       |
 | ngx-image-marker-toolbox-button-active | toolboxActiveButtonStyleColorsClassName |
 
-#### Accessibility
+### Accessibility
 
 Currently, both the [MarkerJs2 and the MarkerLive packages ](https://markerjs.com/) do not allow for keyboard interaction. Because of that, it is important to correctly inform users about the WCAG/WAI-ARIA implications.
 
@@ -283,10 +283,10 @@ Efforts are being made to improve the WCAG/WAI-ARIA compliance of the package, b
 
 ***
 
-### Display content
+## Display content
 The `*\displayContent` directive provides the ability to hide parts of the template based on a loading, error and/or offline status and optionally replace those by default components provided in the application.
 
-#### Setup
+### Setup
 
 In order for the directive to function correctly, some base configuration has to be provided. For each status, we can provide a fallback component we wish to render when each of these statuses are true. These components should implement the `NgxDisplayContentComponent` abstract.
 
@@ -322,7 +322,7 @@ providers: [
 ];
 ```
 
-#### Implementation
+### Implementation
 
 Once the initial configuration is provided, we can use the `*\displayContent` directive. This directive is a structural directive and requires an object with the status as an input. The directive has 3 potential statuses to listen to, being `offline`, `loading` and `error`. These statuses are checked in the earlier mentioned order.
 
@@ -336,7 +336,7 @@ As an example, if the application is offline and we automatically listen to the 
 <div *displayContent="{loading: false}">Hello! This content will be rendered when</div>
 ```
 
-#### Override configuration
+### Override configuration
 
 In certain cases we wish to override the default components we've provided or we wish to provide extra information to the default components. We can use this by providing additional configuration to the `*\displayContent` directive.
 
@@ -360,7 +360,7 @@ Sometimes, we do not wish to use the default component at all, and want to provi
 </div>
 ```
 
-#### Accessibility
+### Accessibility
 
 In order to provide a WCAG/ARIA compliant implementation, the `*\displayContent` directive automatically sets the `aria-live` and `aria-busy` labels when needed.
 
@@ -372,6 +372,6 @@ By default, the `aria-live` label gets set to `polite`. You can overwrite this s
 
 ***
 
-### NgxOnlineService
+## NgxOnlineService
 
 `ngx-layout` provides a root service `NgxOnlineService` that offers a SSR friendly approach to the online status of the application. Listening to the `online$` Observable will provide you with a simple true or false based on the current status.
