@@ -40,6 +40,9 @@ This component has a `main`, `header`, `footer`, `nav`, `flyout`-div and a `cont
 | ngx-mobile-layout-flyout         | A class set to the `flyout` div.       |
 | ngx-mobile-layout-flyout-in         | A class set to the `flyout` div when it is added to the DOM.       |
 | ngx-mobile-layout-flyout-out         | A class set to the `flyout` div when it is about to be removed from the DOM.       |
+| ngx-mobile-layout-aside         | A class set to the aside.       |
+| ngx-mobile-layout-aside-in         | A class set to the aside when it is added to the DOM.       |
+| ngx-mobile-layout-aside-out         | A class set to the aside when it is about to be removed from the DOM.       |
 
 ### Configuration
 
@@ -62,16 +65,15 @@ export const appConfig: ApplicationConfig = {
 				},
 				navigation: NavigationComponent,
 				footer: FooterComponent,
-      },
-      flyoutAnimationDuration: 500
+				aside: AsideComponent,
+				flyout: FlyoutComponent,
+      }
 		}),
 	],
 };
 ```
 
 Any component can be provided to these individual items. The header consists of three possible slots, as is classically the case for mobile headers.
-
-By default the `flyoutAnimationDuration` is set to 300ms, but this value can be overwritten in case the animation for the flyout takes more or less time to be displayed.
 
 ## Guard
 
@@ -104,7 +106,9 @@ To ensure that we go back to the default configuration after routing away from t
 
 Behind the scenes, the aforementioned guards use the `NgxMobileLayoutService` which is used to set the components in the corresponding slots. This service can be used to adjust the layout at any given time.
 
-In order to use the flyout, there is an `openFlyout` and a `closeFlyout` method. These methods allow you to set a component in the flyout, and will ensure that the correct animation classes are set.
+In order to use the flyout, there is an `openFlyout` and a `closeFlyout` method. These methods allow you to set a component in the flyout, and will ensure that the correct animation classes are set. If no component is provided, it will default to the default configurated one.
+
+In a similar vain, there's an `openAside` and a `closeAside` method.
 
 ***
 
