@@ -79,7 +79,7 @@ imports: [CommonModule, NgxHasCookieDirective],
 ...
 import { CommonModule, JsonPipe } from '@angular/common';
 import { Component } from '@angular/core';
-import { NgxCookiesFallBackComponent } from '@ibenvandeveire/ngx/cookies';
+import { NgxCookiesFallBackComponent } from '@ibenvandeveire/ngx-cookies';
 
 @Component({
 	imports: [CommonModule, JsonPipe],

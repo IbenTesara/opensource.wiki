@@ -72,7 +72,7 @@ The NgxToast interface has the following properties we can use to leverage the t
 
 | Property  |                                                              |
 | --------- | ------------------------------------------------------------ |
-| tect      | The text we want to show in the toast |
+| text      | The text we want to show in the toast |
 | data | An optional set of data we wish to pass to the toast      |
 | configuration  | An optional set of configuration we can pass to the toast                |
 
@@ -84,6 +84,57 @@ The extra property `hasPriority` allows us to determine _where_ the toast needs 
 
 #### Components
 To visualize the toasts in the application, the `NgxToastService` provides the `NgxToastContainerComponent`. Whilst this isn't necessary, you are able to implement this yourself, for ease of use we suggest providing this component the root of the app.
+
+#### Operators
+
+The `ngxToastOnSuccess` and `ngxToastOnError` operators show a toast when an observable emits a value or errors. They use `inject(NgxToastService)` internally and must run in an [injection context](https://angular.dev/guide/di/dependency-injection-context). When you use them inside a method, pass the service as the second argument.
+
+##### ngxToastOnSuccess
+
+Displays a toast when the source observable emits, then forwards the value unchanged.
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NgxToastService, ngxToastOnSuccess } from '@ibenvandeveire/ngx-inform';
+
+import { ProfileService } from './profile.service';
+
+@Component({ /* ... */ })
+export class ProfileComponent {
+	private readonly toastService = inject(NgxToastService);
+	private readonly profileService = inject(ProfileService);
+
+	protected saveProfile(data: Profile): void {
+		this.profileService.update(data).pipe(
+			ngxToastOnSuccess('Your profile was saved.', this.toastService),
+		).subscribe();
+	}
+}
+```
+
+##### ngxToastOnError
+
+Displays a toast when the source observable errors, then re-throws the error so your existing error handling still runs.
+
+```ts
+import { Component, inject } from '@angular/core';
+import { NgxToastService, ngxToastOnError, ngxToastOnSuccess } from '@ibenvandeveire/ngx-inform';
+
+import { ProfileService } from './profile.service';
+
+@Component({ /* ... */ })
+export class ProfileComponent {
+	private readonly toastService = inject(NgxToastService);
+	private readonly profileService = inject(ProfileService);
+
+	protected saveProfile(data: Profile): void {
+		this.profileService.update(data).pipe(
+			ngxToastOnSuccess('Your profile was saved.', this.toastService),
+			ngxToastOnError('Your profile could not be saved.', this.toastService),
+		).subscribe();
+	}
+}
+```
 
 ***
 
@@ -188,6 +239,43 @@ this.modalService
 	.subscribe();
 ```
 
+#### Operators
+
+The `openNgxModal` operator opens a modal when the source observable emits and maps the stream to the action returned by the modal. Like the toast operators, it must run in an injection context, or you can pass `NgxModalService` as the second argument.
+
+##### openNgxModal
+
+A typical use-case is to confirm a destructive action before calling the API.
+
+```ts
+import { Component, inject } from '@angular/core';
+import { filter, of, switchMap } from 'rxjs';
+import { NgxModalService, openNgxModal } from '@ibenvandeveire/ngx-inform';
+
+import { UserService } from './user.service';
+
+@Component({ /* ... */ })
+export class UserDetailComponent {
+	private readonly modalService = inject(NgxModalService);
+	private readonly userService = inject(UserService);
+
+	protected deleteUser(userId: string): void {
+		of(userId).pipe(
+			openNgxModal<'Confirm' | 'Deny'>({
+				type: 'confirm',
+				labelledById: 'confirm-label',
+				describedById: 'confirm-description',
+				data: { message: 'This user will be permanently removed.' },
+			}, this.modalService),
+			filter((action) => action === 'Confirm'),
+			switchMap((id) => this.userService.delete(id)),
+		).subscribe(() => {
+			// Navigate away or refresh the list
+		});
+	}
+}
+```
+
 ***
 
 ### Tooltips
@@ -219,7 +307,7 @@ As mentioned earlier, `ngxTooltip` does not come with a predefined component to 
 
 ```ts
 import { Component } from '@angular/core';
-import { NgxTooltipAbstractComponent } from '@ngx/layout';
+import { NgxTooltipAbstractComponent } from '@ibenvandeveire/ngx-inform';
 
 @Component({
 	selector: 'tooltip',
@@ -337,7 +425,7 @@ this.tourService
 			title: 'Hello',
 			content: 'World',
 			tourItem: 'helloWorld',
-			position: 'top',
+			position: 'above',
 			cutoutMargin: 10,
 		},
 	])
@@ -430,6 +518,16 @@ The `NgxTourItemDirective` is used to highlight elements during the tour. Simply
 
 When an item is highlighted, the item also gets the `ngx-tour-item-active` class.
 
+##### NgxTourShowWhenDirective
+
+The `ngxTourShowWhen` directive renders a part of the template based on a condition and whether a tour is currently active. This is useful to show alternative content during a guided tour.
+
+```html
+<ng-container *ngxTourShowWhen="showTourPreview">
+	<p>Preview layout shown while the tour is active.</p>
+</ng-container>
+```
+
 ##### NgxTourStepComponent
 
 The `NgxTourStepComponent` presents us with 7 Inputs and one Output we need to handle the tours.
@@ -442,19 +540,71 @@ The `position` and `stepClass` inputs are used to automatically set classes to t
 
 In order to navigate through the tour and close it when needed, the component has an Output called `handleInteraction` that takes three possible states, being `next`, `back` and `close`. Each of these interactions will continue the tour, go back in the tour or close the tour respectively.
 
-##### useMockDataDuringTour
+#### Operators
 
-During a tour, we might want to show different data in our views, to ensure that everything fits just right for the tour. We can use the `useMockDataDuringTour` operator to do so! Provide mock data to the operator, and depending on whether the tour is active, the correct data will be shown.
+These operators integrate tours into observable flows. They rely on `inject()` and must be used in an injection context (for example a class field initializer or `constructor`).
+
+##### startNgxTour
+
+Starts a tour when the source observable emits and forwards the original value when the tour completes.
 
 ```ts
-...
+import { Component, inject } from '@angular/core';
+import { NgxTourService, startNgxTour } from '@ibenvandeveire/ngx-inform';
 
-public readonly label$: Observable<string> = this.dataService.label$.pipe(
-    useMockDataDuringTour('This is a mock!')
-)
+import { OnboardingService } from './onboarding.service';
+
+@Component({ /* ... */ })
+export class DashboardComponent {
+	private readonly tourService = inject(NgxTourService);
+	private readonly onboardingService = inject(OnboardingService);
+
+	constructor() {
+		this.onboardingService.shouldStartTour$.pipe(
+			startNgxTour(
+				[
+					{
+						title: 'Your dashboard',
+						content: 'Here you see an overview of your key metrics.',
+						tourItem: 'dashboard-header',
+					},
+					{
+						title: 'Reports',
+						content: 'Open a report from this section.',
+						tourItem: 'reports-link',
+						position: 'below',
+					},
+				],
+				undefined,
+				0,
+				this.tourService,
+			),
+		).subscribe();
+	}
+}
 ```
 
-This operator only works within an injection context, and therefor cannot be used in methods or outside of the constructor.
+##### useMockDataDuringTour
+
+During a tour, we might want to show different data in our views so the layout fits the guided steps. Provide mock data to the operator; while the tour is active, that data is emitted instead of the real stream.
+
+```ts
+import { Component, inject } from '@angular/core';
+import { useMockDataDuringTour } from '@ibenvandeveire/ngx-inform';
+
+import { ChartService } from './chart.service';
+
+@Component({ /* ... */ })
+export class SalesChartComponent {
+	private readonly chartService = inject(ChartService);
+
+	protected readonly chartData$ = this.chartService.data$.pipe(
+		useMockDataDuringTour({ labels: ['Jan', 'Feb', 'Mar'], values: [12, 19, 8] }),
+	);
+}
+```
+
+This operator only works within an injection context and cannot be used inside arbitrary methods.
 
 #### Known issues
 ##### Navigation
@@ -481,3 +631,24 @@ this.tourService.startTour(
 The `NgxTourService` will always try to make sure the active element is visible. For this, we use the [scrollIntoView()](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView) method. It is possible that this will fail in case the previous element is not found.
 
 A solution would be to implement a custom scrolling method to scroll the viewport until the desired element is centered.
+
+***
+
+## Mocks
+
+For testing purposes, `@ibenvandeveire/ngx-inform` provides mocks for the inform services.
+
+| Mock | Description |
+| ---- | ----------- |
+| `NgxToastServiceMock` | A mock implementation of the `NgxToastService` |
+| `NgxModalServiceMock` | A mock implementation of the `NgxModalService` |
+| `NgxTooltipServiceMock` | A mock implementation of the `NgxTooltipService` |
+| `NgxTourServiceMock` | A mock implementation of the `NgxTourService` |
+
+```ts
+import { NgxToastServiceMock } from '@ibenvandeveire/ngx-inform';
+
+TestBed.configureTestingModule({
+	providers: [NgxToastServiceMock(jest.fn())],
+});
+```

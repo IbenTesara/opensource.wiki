@@ -8,7 +8,7 @@ Designed to adapt to your individual needs, this layout package comes with littl
 Install the package first:
 
 ```shell
-npm install @studiohyperdrive/ngx-layout
+npm install @ibenvandeveire/ngx-layout
 ```
 
 # Versioning and build information
@@ -27,6 +27,15 @@ This package will follow a semver-like format, `major.minor.patch`, in which:
 
 ### Component
 At the root of the solution lies the `NgxMobileLayoutComponent` component. We **strongly** advise setting this component as the root of your application in the `app.html`. 
+
+```html
+<!-- app.html or a dedicated layout host component -->
+<ngx-mobile-layout>
+	<ng-template #contentTmpl>
+		<router-outlet />
+	</ng-template>
+</ngx-mobile-layout>
+```
 
 This component has a `main`, `header`, `footer`, `nav`, `flyout`-div and a `content`-div with a `router-outlet`. The items within this component have the following classes:
 
@@ -90,7 +99,7 @@ To ensure that we go back to the default configuration after routing away from t
 				path: 'page2',
 				component: Page2Component,
 				canActivate: [NgxMobileLayoutGuard],
-				canDeActivate: [NgxMobileLayoutDefaultGuard],
+				canDeactivate: [NgxMobileLayoutDefaultGuard],
 				data: {
 					mobileLayout: {
 						header: {
@@ -110,6 +119,32 @@ In order to use the flyout, there is an `openFlyout` and a `closeFlyout` method.
 
 In a similar vain, there's an `openAside` and a `closeAside` method.
 
+```ts
+import { Component, inject, Injector } from '@angular/core';
+
+import { FlyoutComponent } from './flyout.component';
+import { NgxMobileLayoutService } from '@ibenvandeveire/ngx-layout';
+
+@Component({ /* ... */ })
+export class PageComponent {
+	private readonly layoutService = inject(NgxMobileLayoutService);
+
+	protected openFlyout(): void {
+		this.layoutService.openFlyout(FlyoutComponent, {
+			injector: Injector.create({
+				providers: [
+					/* optional providers for the flyout component */
+				],
+			}),
+		});
+	}
+
+	protected closeFlyout(): void {
+		this.layoutService.closeFlyout();
+	}
+}
+```
+
 ***
 
 ## Table
@@ -120,6 +155,32 @@ The columns input expects an array of strings which will represent each column i
 
 The data input provides an array of data that needs to be visualized in the table. Each entry within the array will be represented as a row in the table.
 
+```html
+<ngx-table [columns]="['name', 'firstName']" [data]="users()" />
+```
+
+```ts
+import { Component, signal } from '@angular/core';
+
+import { NgxTableComponent } from '@ibenvandeveire/ngx-layout';
+
+interface User {
+	name: string;
+	firstName: string;
+}
+
+@Component({
+	imports: [NgxTableComponent],
+	templateUrl: './users.component.html',
+})
+export class UsersComponent {
+	protected readonly users = signal<User[]>([
+		{ name: 'World', firstName: 'Hello' },
+		{ name: 'Van de Veire', firstName: 'Iben' },
+	]);
+}
+```
+
 Because of the default templates provided by the table, the above example will render without issues. The table will render the column names as is, so 'name' and 'firstName', and will render the cells as is as well. However, in reality, we want to be able to provide our own templates to each column. We can do this by using the ngx-table-cell.
 
 Each cell can be connected to a column in the columns array by providing the corresponding key to the column input. From here on out, we can overwrite each part of the column by using the headerTmpl, the cellTmpl or footerTmpl templates. Each template is optional and if not provided will default to the default representation.
@@ -128,7 +189,153 @@ Using these templates, we can set our own headers and use the property from the 
 
 In the cellTmpl template we have several props at our disposal to work with. The implicitly provided prop will try to match the column key with a property in the data object. By grabbing the row property, you can use the entire data object. On top of that the index of the row can be used by using the index property.
 
-The ngx-table package comes with two extra cells that are used in common use-cases, being the ngx-date-table-cell and the ngx-currency-cell. These special cells were made to represent date and currency based data; but are optional. For more information about making your own custom cells, see the topic Custom Cells.
+```html
+<ngx-table [columns]="['user', 'amount']" [data]="data()">
+	<ngx-table-cell column="user">
+		<ng-template #headerTmpl>User</ng-template>
+		<ng-template #cellTmpl let-row="row">
+			{{ row.firstName }} {{ row.name }}
+		</ng-template>
+	</ngx-table-cell>
+
+	<ngx-table-currency-cell column="amount">
+		<ng-template #headerTmpl>Amount</ng-template>
+	</ngx-table-currency-cell>
+</ngx-table>
+```
+
+The ngx-table package comes with two extra cells that are used in common use-cases, being the `ngx-table-date-cell` and the `ngx-table-currency-cell`. These special cells were made to represent date and currency based data; but are optional. For more information about making your own custom cells, see the topic Custom Cells.
+
+Beyond the default column and cell templates, `ngx-table` supports global configuration, sorting, row selection and expandable detail rows.
+
+### Configuration
+
+Provide optional defaults using `provideNgxTableConfiguration` in your component or route providers.
+
+```ts
+provideNgxTableConfiguration({
+	components: {
+		loading: DisplayContentLoadingComponent,
+		empty: DisplayContentEmptyComponent,
+		checkbox: TableCheckboxComponent,
+		sort: TableSortComponent,
+		openRowState: TableOpenRowStateComponent,
+	},
+	showDetailRow: 'on-click',
+	showOpenRowState: true,
+	allowMultipleRowsOpen: false,
+	hideHeaderWhen: ['when-empty', 'when-loading'],
+}),
+```
+
+| Property | |
+| -------- | -- |
+| showDetailRow | Defines the default open behaviour of detail rows: `always`, `on-click` or `on-single-item` |
+| showOpenRowState | Whether to show an open/closed indicator for detail rows |
+| allowMultipleRowsOpen | Whether multiple detail rows can be open at once |
+| hideHeaderWhen | Hides the header when the table is empty and/or loading |
+| components | Default components for loading, empty, selection, sort and open-row-state templates |
+
+### Sorting
+
+Columns can be made sortable by providing a `sortTmpl` template. Pass the current sort state through the `currentSorting` input to control which column is shown as sorted. When a sortable header is clicked, the table updates the visual sort indicators; ordering the underlying `data` array remains the responsibility of your component.
+
+```html
+<ngx-table
+	[columns]="['name']"
+	[data]="users()"
+	[currentSorting]="sort()"
+>
+	<ngx-table-cell column="name" [sortable]="true">
+		<ng-template #headerTmpl>Name</ng-template>
+		<ng-template #cellTmpl let-row="row">{{ row.name }}</ng-template>
+	</ngx-table-cell>
+</ngx-table>
+```
+
+```ts
+import { signal } from '@angular/core';
+
+import { NgxTableSortEvent } from '@ibenvandeveire/ngx-layout';
+
+protected readonly sort = signal<NgxTableSortEvent>({
+	column: 'name',
+	direction: 'ASCENDING',
+});
+```
+
+### Selection
+
+When the `selectable` input is set to `true`, the table renders a selection column. Use `selectableType` to choose between `checkbox` and `radio`, and optionally pass `selectableKey` to use a property from the data object as the form value instead of the row index.
+
+The table implements `ControlValueAccessor`, so it can be bound to a `FormControl` to read and write the selected rows.
+
+```html
+<ngx-table
+	[formControl]="selection"
+	[selectable]="true"
+	selectableKey="id"
+	[data]="users()"
+	[columns]="['name', 'email']"
+/>
+```
+
+```ts
+import { FormControl } from '@angular/forms';
+
+protected readonly selection = new FormControl<string[]>([]);
+```
+
+### Detail rows
+
+Provide a `detailRowTmpl` template to render expandable content per row. Combine with `rowClicked` to react when a row is opened. Global behaviour can be configured through `showDetailRow` and related options on `provideNgxTableConfiguration`.
+
+```html
+<ngx-table [data]="users()" [columns]="['name']" (rowClicked)="onRowOpened($event)">
+	<ngx-table-cell column="name">
+		<ng-template #cellTmpl let-row="row">{{ row.name }}</ng-template>
+	</ngx-table-cell>
+
+	<ng-template #detailRowTmpl let-row>
+		<p>Details for {{ row.name }}</p>
+	</ng-template>
+</ngx-table>
+```
+
+### Treegrid mode
+
+When used together with the treegrid directives, the table integrates a WCAG/ARIA compliant [treegrid pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treegrid/) for expandable rows and keyboard navigation.
+
+#### Directives
+
+The solution consists of three directives that work together:
+
+| Directive | Selector | |
+| --------- | -------- | -- |
+| `NgxTreeGridDirective` | `[ngxTreeGrid]` | Container directive that registers rows and sets `role="treegrid"` when enabled |
+| `NgxTreeGridRowDirective` | `[ngxTreeGridRow]` | Row directive that handles vertical navigation |
+| `NgxTreeGridCellDirective` | `[ngxTreeGridCell]` | Cell directive that handles horizontal navigation |
+
+#### Setup
+
+Enable the treegrid on the table container and mark rows and cells with their index.
+
+```html
+<table ngxTable [ngxTreeGrid]="true" [ngxTreeGridExpandable]="true" ...>
+	@for (row of data; track row.id; let rowIndex = $index) {
+		<tr
+			ngxTreeGridRow
+			[ngxTreeGridRow]="rowIndex"
+			[ngxTreeGridRowExpanded]="openedRows()[rowIndex]"
+			(ngxTreeGridRowExpandRow)="handleRowState(rowIndex, $event ? 'open' : 'close')"
+		>
+			<td ngxTreeGridCell [ngxTreeGridCell]="0" [ngxTreeGridCellRow]="rowIndex">...</td>
+		</tr>
+	}
+</table>
+```
+
+Arrow keys move focus between rows and cells according to the W3C treegrid specification. When `ngxTreeGridExpandable` is `true`, arrow keys can also expand and collapse rows.
 
 ***
 
@@ -139,6 +346,32 @@ The `ngx-accordion` provides a easy to use WCAG/ARIA compliant implementation fo
 ### Implementation
 
 Using the `NgxAccordionComponent` as a container for our accordion items (`NgxAccordionItemComponent`), we are able to provide correct keyboard navigation for end users. Therefore it is important to always warp your items in the container component.
+
+```html
+<ngx-accordion open="first">
+	<ngx-accordion-item>
+		<ng-template #headerTmpl>Section one</ng-template>
+		<ng-template #contentTmpl>Content for section one.</ng-template>
+	</ngx-accordion-item>
+
+	<ngx-accordion-item [disabled]="true">
+		<ng-template #headerTmpl>Disabled section</ng-template>
+		<ng-template #contentTmpl>This section cannot be toggled.</ng-template>
+	</ngx-accordion-item>
+</ngx-accordion>
+```
+
+```ts
+import { Component } from '@angular/core';
+
+import { NgxAccordion } from '@ibenvandeveire/ngx-layout';
+
+@Component({
+	imports: [NgxAccordion],
+	templateUrl: './faq.component.html',
+})
+export class FaqComponent {}
+```
 
 We use content projection to pass the header and the content of each accordion item, by using the `headerTmpl` and `contentTmpl` ng-templates. Both templates allow for fetching the open state of the accordion, by using the $implicit outlet context.
 
@@ -172,7 +405,30 @@ By using content projection, we render our components inside of a `ngx-configura
 
 This means that the order of rendering is now no longer depended on how you provide the components in the template, but by the two dimensional array provided to the `ngx-configurable-layout` component. This significantly streamlines the process and allows you to easily refactor existing flows. In the chapters below we'll explain how to provide the two dimensional array to the component.
 
-In order to provide an accessible experience for end-users, the earlier mentioned `NgxDragAndDropService` needs to be provided.
+In order to provide an accessible experience for end-users, an implementation of the `NgxAccessibleDragAndDropAbstractService` needs to be provided using `provideNgxDragAndDropService`.
+
+```ts
+import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+
+import {
+	NgxConfigurableLayout,
+	provideNgxDragAndDropService,
+} from '@ibenvandeveire/ngx-layout';
+
+import { DragAndDropService } from './drag-and-drop.service';
+
+@Component({
+	imports: [NgxConfigurableLayout, ReactiveFormsModule],
+	providers: [provideNgxDragAndDropService(DragAndDropService)],
+	templateUrl: './dashboard.component.html',
+})
+export class DashboardComponent {
+	protected readonly layoutControl = new FormControl([
+		[{ key: 'widget-a', isActive: true }, { key: 'widget-b', isActive: true }],
+	]);
+}
+```
 
 ### Accessibility
 
@@ -192,11 +448,42 @@ When making a `static` layout, the layout itself can not be readjusted on the sp
 
 When the `layoutType` of the `ngx-configurable-layout` is set to `static`, the two dimensional array needs to provided through a `keys` input. This input takes a two dimensional array of key strings that match the ones presented in the template.
 
+```html
+<ngx-configurable-layout layoutType="static" [keys]="dashboardKeys">
+	<ngx-configurable-layout-item key="widget-a">
+		<app-widget-a />
+	</ngx-configurable-layout-item>
+	<ngx-configurable-layout-item key="widget-b">
+		<app-widget-b />
+	</ngx-configurable-layout-item>
+</ngx-configurable-layout>
+```
+
+```ts
+protected readonly dashboardKeys = [
+	['widget-a', 'widget-b'],
+	['widget-c'],
+];
+```
+
 ### Editable
 
 Unlike with the `static` layout, the `editable` layout allows the user to readjust on the spot by the end user. This means that the end user can toggle items and ,when enabled, reorder these items through drag and drop. A use-case that fits this approach is a fully configurable dashboard, where an end user can pick and choose which items they wish to see.
 
 When setting the `layoutType` to `editable`, the two dimensional array is provided by attaching a `FormControl` to the `ngx-configurable-layout`. Unlike with the `keys` input, the control expects an object with a `key` and an `isActive` property. The latter will be used to let the end user toggle items within the view.
+
+```html
+<ngx-configurable-layout
+	layoutType="editable"
+	[formControl]="layoutControl"
+	[allowDragAndDrop]="true"
+	rowGap="1rem"
+	columnGap="1rem"
+>
+	<ngx-configurable-layout-item key="widget-a">Widget A</ngx-configurable-layout-item>
+	<ngx-configurable-layout-item key="widget-b">Widget B</ngx-configurable-layout-item>
+</ngx-configurable-layout>
+```
 
 As long as the `showInactive` property is set to false, the inactive items will not be shown in the view. By setting it to true, the inactive items become visible, including a toggle that gets attached to all the items in the view. This toggle allows the items in the view be toggled on and off.
 
@@ -254,6 +541,31 @@ The `ngx-image-marker` components provides the ability to visualize and add anno
 ### Setup
 
 To setup the `ngx-image-marker`, we simply need to provide an image url to `image` and a description of the image to the `imageDescription` input of the component. From there on out, we can add and visualize annotations to the provided image.
+
+```html
+<ngx-image-marker
+	image="/assets/floor-plan.png"
+	imageDescription="Floor plan of the building"
+	[canEdit]="editing()"
+	[startState]="markerState()"
+	(stateUpdated)="markerState.set($event)"
+/>
+```
+
+```ts
+import { Component, signal } from '@angular/core';
+
+import { NgxImageMarkerComponent, NgxImageMarkerState } from '@ibenvandeveire/ngx-layout';
+
+@Component({
+	imports: [NgxImageMarkerComponent],
+	templateUrl: './floor-plan.component.html',
+})
+export class FloorPlanComponent {
+	protected readonly editing = signal(true);
+	protected readonly markerState = signal<NgxImageMarkerState | undefined>(undefined);
+}
+```
 
 We can switch between edit mode and view mode by using the `canEdit` Input. Simultaneously we can add starter data by providing `startState`.
 
@@ -379,3 +691,208 @@ By default, the `aria-live` label gets set to `polite`. You can overwrite this s
 ## NgxOnlineService
 
 `ngx-layout` provides a root service `NgxOnlineService` that offers a SSR friendly approach to the online status of the application. Listening to the `online$` Observable will provide you with a simple true or false based on the current status.
+
+```ts
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+
+import { NgxOnlineService } from '@ibenvandeveire/ngx-layout';
+
+@Component({ /* ... */ })
+export class StatusComponent {
+	private readonly onlineService = inject(NgxOnlineService);
+
+	protected readonly isOnline = toSignal(this.onlineService.online$, {
+		initialValue: true,
+	});
+}
+```
+
+```html
+@if (isOnline()) {
+	<p>You are online.</p>
+} @else {
+	<p>You are offline.</p>
+}
+```
+
+***
+
+## Markdown
+
+The `ngxMarkdown` pipe and `NgxMarkdownService` provide a way to parse markdown strings to sanitized HTML using the [Marked](https://marked.js.org/) library.
+
+### Setup
+
+Provide Marked extensions at root level using `provideNgxMarkdownConfiguration`.
+
+```ts
+import { provideNgxMarkdownConfiguration } from '@ibenvandeveire/ngx-layout';
+
+providers: [
+	provideNgxMarkdownConfiguration([]),
+];
+```
+
+### Implementation
+
+Use the `ngxMarkdown` pipe in your template to render markdown content. The host element receives the `ngx-markdown-element` class.
+
+```html
+<div [innerHTML]="markdownContent | ngxMarkdown"></div>
+```
+
+***
+
+## Button
+
+The `ngxButton` directive adds consistent button states, priorities, loading indicators and icon handling to native `<button>` elements.
+
+### Configuration
+
+Provide default loading and icon components using `provideNgxButtonConfiguration` in your root providers.
+
+```ts
+provideNgxButtonConfiguration({
+	loading: ButtonLoadingComponent,
+	icon: ButtonIconComponent,
+	iconPosition: 'left',
+	labelWrapper: 'span',
+}),
+```
+
+### Implementation
+
+Apply the directive to a button and configure its appearance through inputs.
+
+```ts
+import { Component, signal } from '@angular/core';
+
+import { NgxButtonDirective } from '@ibenvandeveire/ngx-layout';
+
+@Component({
+	imports: [NgxButtonDirective],
+	templateUrl: './submit.component.html',
+})
+export class SubmitComponent {
+	protected readonly isLoading = signal(false);
+}
+```
+
+```html
+<button ngxButton priority="primary" buttonType="regular" [loading]="isLoading()">
+	Submit
+</button>
+
+<button ngxButton buttonType="fab" display="icon" icon="fa fa-home">{{ '' }}</button>
+```
+
+| Input | |
+| ----- | -- |
+| priority | `primary`, `secondary`, `tertiary`, `danger` or `success` |
+| buttonType | `regular`, `outline`, `text` or `fab` |
+| display | `icon`, `text` or `both` |
+| buttonWidth | `full` or `fit` |
+| loading | Whether the button is in a loading state |
+| icon | Optional icon data passed to the configured icon component |
+
+### Styling
+
+The directive applies several classes to the button element for styling, including `ngx-button`, `ngx-button-{priority}`, `ngx-button-{buttonType}` and `ngx-button-loading` when loading.
+
+***
+
+## Link
+
+The `ngxLink` directive adds consistent link types, priorities, contexts and icon handling to anchor elements.
+
+### Configuration
+
+Provide default loading and icon components using `provideNgxLinkConfiguration` in your root providers.
+
+```ts
+provideNgxLinkConfiguration({
+	icon: LinkIconComponent,
+	iconPosition: 'left',
+}),
+```
+
+### Implementation
+
+Apply the directive to an anchor element.
+
+```html
+<a ngxLink [routerLink]="['page1']">Page 1</a>
+
+<a ngxLink icon="fa fa-external" destination="external" href="https://example.com">
+	External link
+</a>
+```
+
+| Input | |
+| ----- | -- |
+| priority | `primary`, `secondary`, `tertiary`, `danger` or `success` |
+| linkType | `text`, `icon` or `button` |
+| context | `navigation`, `breadcrumb`, `anchor`, `form` or `footer` |
+| destination | `internal` or `external` (sets `target` for external links) |
+| linkWidth | `full` or `fit` |
+| icon | Optional icon data passed to the configured icon component |
+
+### Styling
+
+The directive applies classes such as `ngx-link`, `ngx-link-{priority}` and `ngx-link-{linkType}` to the anchor element.
+
+***
+
+## Media query directive and pipe
+
+In addition to the `NgxMediaQueryService`, `ngx-layout` provides a structural directive and a pipe to conditionally render content based on registered media queries.
+
+Register your breakpoints once at application root using `provideNgxMediaQueries`.
+
+```ts
+import { provideNgxMediaQueries } from '@ibenvandeveire/ngx-layout';
+
+export const appConfig: ApplicationConfig = {
+	providers: [
+		provideNgxMediaQueries([
+			{ id: 'Mobile', query: '(width <= 875px)' },
+			{ id: 'Tablet', query: '(width > 875px) and (width < 1024px)' },
+			{ id: 'Desktop', query: '(width >= 1024px)' },
+		]),
+	],
+};
+```
+
+### ngxMediaQuery directive
+
+Use the `*ngxMediaQuery` structural directive to show or hide template content when a query matches.
+
+```html
+<ng-container *ngxMediaQuery="['Desktop', 'Tablet']">
+	<p>Visible on desktop and tablet.</p>
+</ng-container>
+
+<ng-container *ngxMediaQuery="'Mobile'; ngxMediaQueryElse: mobileFallback">
+	<p>Visible on mobile.</p>
+</ng-container>
+```
+
+| Input | |
+| ----- | -- |
+| ngxMediaQuery | The id or ids of the registered query |
+| ngxMediaQueryElse | Optional template when the query does not match |
+| ngxMediaQueryShouldMatch | Whether to render when matched (`true`, default) or when not matched (`false`) |
+| ngxMediaQueryMatchingPredicate | `every` (default) or `some` when multiple ids are provided |
+
+### ngxMatchesQuery pipe
+
+Use the `ngxMatchesQuery` pipe in the template to get a boolean for the current match state.
+
+```html
+@if (['Desktop', 'Tablet'] | ngxMatchesQuery) {
+	<p>Visible on desktop and tablet.</p>
+}
+```
+
+When passing multiple query ids, an optional second argument sets the predicate to `every` or `some`.

@@ -43,33 +43,41 @@ export class YourComponent {
 
 ##### scrollingUp$
 
-The window-service exposes a `scrollingUp$` observable to know when the scroll has ended.
+The window-service exposes a `scrollingUp$` observable to know whether the user is scrolling up (`true`) or down (`false`).
 
 ```typescript
 import { NgxWindowService } from '@ibenvandeveire/ngx-core';
 
 export class YourComponent {
-	public scrollingUp$: Observable<number>;
-
-	constructor(private windowService: NgxWindowService) {
-		this.scrollingUp$ = this.windowService.scrollingUp$;
-	}
+	private readonly windowService: NgxWindowService = inject(NgxWindowService);
+	public scrollingUp$: Observable<boolean> =this.windowService.scrollingUp$;
 }
 ```
 
 ##### currentScrollPosition
 
-The window-service exposes a `currentScrollPosition` property that contains the currentScrollPosition after handleContentScroll has been called.
+The window-service exposes a `currentScrollPosition` property that contains the current scroll position after `handleContentScroll` has been called.
 
 ```typescript
 import { NgxWindowService } from '@ibenvandeveire/ngx-core';
 
 export class YourComponent {
-	public currentScrollPosition: Observable<number>;
 
-	constructor(private windowService: NgxWindowService) {
-		this.currentScrollPosition = this.windowService.currentScrollPosition;
-	}
+	private readonly windowService: NgxWindowService = inject(NgxWindowService);
+	public currentScrollPosition: number =this.windowService.currentScrollPosition;
+}
+```
+
+##### currentScrollPosition$
+
+The window-service also exposes a `currentScrollPosition$` observable that emits whenever the current scroll position changes.
+
+```typescript
+import { NgxWindowService } from '@ibenvandeveire/ngx-core';
+
+export class YourComponent {
+	private readonly windowService: NgxWindowService = inject(NgxWindowService);
+	public currentScrollPosition$: Observable<number> =this.windowService.currentScrollPosition$;
 }
 ```
 
@@ -81,29 +89,14 @@ The window-service exposes the `window` property which is a link to the `Window`
 import { NgxWindowService } from '@ibenvandeveire/ngx-core';
 
 export class YourComponent {
-	public window: Observable<number>;
-
-	constructor(private windowService: NgxWindowService) {
-		this.window = this.windowService.window;
-	}
+	private readonly windowService: NgxWindowService = inject(NgxWindowService);
+	public window: Window =this.windowService.window;
 }
 ```
 
 ##### document
 
-The window-service also exposes the `document` property which is a link to the `Document` object.
-
-```typescript
-import { NgxWindowService } from '@ibenvandeveire/ngx-core';
-
-export class YourComponent {
-	public window: Observable<number>;
-
-	constructor(private windowService: NgxWindowService) {
-		this.window = this.windowService.window;
-	}
-}
-```
+The `Document` object is not exposed directly. Use `runInBrowser` or `hasDocument` to work with the document in a SSR-safe way (see the methods section below).
 
 #### Methods
 
@@ -117,7 +110,7 @@ The offset is set to `0` by default so triggering the method without a value wil
 import { NgxWindowService } from '@ibenvandeveire/ngx-core';
 
 export class YourComponent {
-	constructor(private windowService: NgxWindowService) {}
+	private readonly windowService: NgxWindowService = inject(NgxWindowService);
 
 	public somethingHappened(): void {
 		this.windowService.scrollTo(500);
@@ -133,7 +126,7 @@ The `hasDocument`-method is provided to check if there is a document.
 import { NgxWindowService } from '@ibenvandeveire/ngx-core';
 
 export class YourComponent {
-	constructor(private windowService: NgxWindowService) {}
+	private readonly windowService: NgxWindowService = inject(NgxWindowService);
 
 	public aCoolMethod(): void {
 		if (this.windowService.hasDocument()) {
@@ -153,7 +146,7 @@ It uses the `isPlatformBrowser` method with the `PLATFORM_ID` injection-token in
 import { NgxWindowService } from '@ibenvandeveire/ngx-core';
 
 export class YourComponent {
-	constructor(private windowService: NgxWindowService) {}
+	private readonly windowService: NgxWindowService = inject(NgxWindowService);
 
 	public aCoolMethod(): void {
 		if (this.windowService.isBrowser()) {
@@ -173,12 +166,30 @@ The callback has access to the window and the document elements provided in its 
 import { NgxWindowService } from '@ibenvandeveire/ngx-core';
 
 export class YourComponent {
-	constructor(private windowService: NgxWindowService) {}
+	private readonly windowService: NgxWindowService = inject(NgxWindowService);
 
 	public aCoolMethod(): void {
 		this.windowService.runInBrowser(({ browserWindow, browserDocument }) => {
 			// Do something with the browser window or document
 		});
+	}
+}
+```
+
+***
+
+### simpleChangeHasChanged
+
+The `simpleChangeHasChanged` util checks whether a given `SimpleChange` from `ngOnChanges` has actually changed. It compares the previous and current value using JSON serialization.
+
+```typescript
+import { simpleChangeHasChanged } from '@ibenvandeveire/ngx-core';
+
+export class YourComponent implements OnChanges {
+	public ngOnChanges(changes: SimpleChanges): void {
+		if (simpleChangeHasChanged(changes.layoutType)) {
+			// React to the layoutType change
+		}
 	}
 }
 ```

@@ -67,7 +67,7 @@ import { NgxStorageService } from '@ibenvandeveire/ngx-utils';
 
 export class YourComponent {
 	constructor(private storageService: NgxStorageService) {
-		storageService.storageEvent$.subscribe(console.log);
+		storageService.storageEvents$.subscribe(console.log);
 		// logs: {type: 'update', oldValue: undefined, newValue: {world: true}, key: 'Hello', storage: 'local'}
 		storageService.localStorage.setItem('Hello', { world: true });
 	}
@@ -273,17 +273,31 @@ name or the selected channel does not exist.
 
 ### Media query
 
-The `NgxMediaQueryService` provides a SSR proof Observable approach to the changes in the media queries of the `window` object.
+> [!Warning]
+> The `NgxMediaQueryService` in `@ibenvandeveire/ngx-utils` is deprecated and will be removed in the next major release. Use the `NgxMediaQueryService` from `@ibenvandeveire/ngx-layout` instead.
 
-#### registerMediaQueries
+The layout `NgxMediaQueryService` provides a SSR proof Observable approach to media query changes. Register queries with `provideNgxMediaQueries` in your root providers, or call `registerQuery` at runtime. Use `matchesQuery` to observe whether a query (or set of queries) currently matches.
 
-Provided one or more media queries, it will setup a steam that can be subscribed to. When the viewport has passed a certain provided breakpoint, the new value of the triggered media query will be emitted onto the stream.
+```typescript
+import { provideNgxMediaQueries } from '@ibenvandeveire/ngx-layout';
 
-#### getMatchingQuery$
+providers: [
+	provideNgxMediaQueries([
+		{ id: 'mobile', query: '(max-width: 768px)' },
+		{ id: 'desktop', query: '(min-width: 769px)' },
+	]),
+];
+```
 
-Subscribing to this method with a specified `id`, will allow the subscription to be triggered whenever the breakpoint of the matching query has been triggered. It may be important to note that only the subscribers of the triggered breakpoint will emit. Not all provided breakpoints will emit whenever one query changes.
+```typescript
+import { NgxMediaQueryService } from '@ibenvandeveire/ngx-layout';
 
-Every subscription will be triggered once upon creation. This allows for the query subscriptions to be used in operators like a `combineLatest`.
+export class YourComponent {
+	public isMobile$ = inject(NgxMediaQueryService).matchesQuery('mobile');
+
+	constructor() {}
+}
+```
 
 
 ***
@@ -431,7 +445,7 @@ export class AppComponent {
 		private readonly injector: Injector
 	) {
 		// Note that we are using our WindowService (ngx-core) to avoid SSR issues.
-		if (this.windowService.isBrowser) {
+		if (this.windowService.isBrowser()) {
 			const linkComponent = createCustomElement(LinkComponent, { injector: this.injector });
 
 			customElements.define('ngx-link', linkComponent);
@@ -449,7 +463,7 @@ providers: [
 		link: {
 			element: 'ngx-link',
 			selector: 'a[data-link-id={{id}}]',
-			includeInnerText: true,
+			includeInnerHtml: true,
 		},
 		image: {
 			element: 'ngx-image',
@@ -461,7 +475,7 @@ providers: [
 
 For each element we want to register, we define the WebComponent name using the `element` property. In order to be able to select an item to replace later on in the text, we create a `selector`. This selector should **always** include a part to identify the id, being `{{id}}`.
 
-If we wish to use the original innerHtml of the element whilst replacing, we can do so by setting `includeInnerHtml` to true.
+If we wish to use the original innerHTML of the element whilst replacing, we can do so by setting `includeInnerHtml` to true.
 
 ##### Using the pipe
 
@@ -479,7 +493,7 @@ Within the template you can now provide the string and transform it like this:
 
 ```html
 <p
-	[innerHTML]="string | withRouterLinks : [{
+	[innerHTML]="string | ngxReplaceElements : [{
     id: 'someUniqueId',
     elementId: link,
     data: {
@@ -496,3 +510,40 @@ The `data` property can be used to set the inputs of our provided WebComponent. 
 
 #### Transform
 The `TransformPipe` will transform a given value with the provided transform-function.
+
+***
+
+### simpleChangeHasChanged
+
+The `simpleChangeHasChanged` util checks whether a given `SimpleChange` from `ngOnChanges` has actually changed. It compares the previous and current value using JSON serialization.
+
+```typescript
+import { simpleChangeHasChanged } from '@ibenvandeveire/ngx-utils';
+
+export class YourComponent implements OnChanges {
+	public ngOnChanges(changes: SimpleChanges): void {
+		if (simpleChangeHasChanged(changes.someInput)) {
+			// React to the change
+		}
+	}
+}
+```
+
+***
+
+### Mocks
+
+For testing purposes, `@ibenvandeveire/ngx-utils` provides mocks for services that are commonly used in specs.
+
+| Mock | Description |
+| ---- | ----------- |
+| `NgxStorageServiceMock` | A mock implementation of the `NgxStorageService` |
+| `NgxBroadcastChannelServiceMock` | A mock implementation of the `NgxBroadcastChannelService` |
+
+```typescript
+import { NgxStorageServiceMock } from '@ibenvandeveire/ngx-utils';
+
+TestBed.configureTestingModule({
+	providers: [NgxStorageServiceMock],
+});
+```

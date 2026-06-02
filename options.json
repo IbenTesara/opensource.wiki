@@ -7,7 +7,19 @@
   "rules": {
     "exclude": [],
     "order": [
-      "Home.md"
+      "Home.md",
+      "ngx‐core.md",
+      "ngx‐layout.md",
+      "ngx‐forms.md",
+      "ngx‐utils.md",
+      "ngx‐store.md",
+      "ngx‐i18n.md",
+      "ngx‐inform.md",
+      "ngx‐cookies.md",
+      "ngx‐authentication.md",
+      "rxjs‐utils.md",
+      "utils.md",
+      "types‐authentication.md"
     ]
   },
   "separator": ":-",

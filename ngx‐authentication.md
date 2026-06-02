@@ -92,7 +92,7 @@ By default, features are provided on a user basis. However, we are aware that ce
 
 ### NgxAuthenticatedHttpClient
 
-Additionally, you can use the `NgxAuthenticatedHttpClient` to further enhance your developer experience. Given its opinionated nature, it's entirely optional withing the `@ibenvandeveire/ngx-authentication` package.
+Additionally, you can use the `NgxAuthenticatedHttpClient` to further enhance your developer experience. Given its opinionated nature, it's entirely optional within the `@ibenvandeveire/ngx-authentication` package.
 
 By providing additional `httpClientConfiguration` to the `provideNgxAuthenticationConfiguration` function, as seen below, we can now use the `HttpClient` wrapper. We no longer have to provide the `HttpClient` itself by calling `provideHttpClient`, this is done automatically by the configuration provider.
 
@@ -117,7 +117,7 @@ Using the optional `interceptors`, we can provide other custom made interceptors
 
 The `NgxAuthenticatedHttpClient` comes with two added benefits. On one hand, it automatically adds a base-url to all of your request calls. On the other, it integrates with the `NgxAuthenticatedHttpInterceptor` which will automatically call your interceptor function whenever a call with authentication is made.
 
-Our `HttpClient` wrapper provides an implementation for `get`, `post`, `push`, `patch` and `delete` calls. On top of that, it also provides an extra method, `download`, which adds extra information to a `GET` request specifically for downloading `Blobs`. In the example below you see can see the `get` method in action.
+Our `HttpClient` wrapper provides an implementation for `get`, `post`, `put`, `patch` and `delete` calls. On top of that, it also provides an extra method, `download`, which adds extra information to a `GET` request specifically for downloading `Blobs`. In the example below you see can see the `get` method in action.
 
 ```ts
 const httpClient = inject(NgxAuthenticatedHttpClient);
@@ -134,8 +134,8 @@ As this is an opinionated wrapper, we assume that most calls are made within an 
 ```ts
 const httpClient = inject(NgxAuthenticatedHttpClient);
 
-public loginUser(data: HttParams): Observable<Data> {
-    return httpClient.post<Data>('login', data, false )
+public loginUser(data: HttpParams): Observable<Data> {
+    return httpClient.post<Data>('login', data, undefined, false);
 }
 ```
 
@@ -210,4 +210,27 @@ In general we suggest working with a signal or observable in component itself, b
 ### Mocks
 
 For testing purposes, `@ibenvandeveire/ngx-authentication` provides a mock service for the `NgxAuthenticationAbstractService` called `NgxAuthenticationServiceMock`, and a basic authentication response called `NgxAuthenticationResponseMock`.
+
+```ts
+import {
+	NgxAuthenticationResponseMock,
+	NgxAuthenticationServiceMock,
+} from '@ibenvandeveire/ngx-authentication';
+import { BehaviorSubject } from 'rxjs';
+
+TestBed.configureTestingModule({
+	providers: [
+		NgxAuthenticationServiceMock({
+			hasFeatureSpy: jest.fn(),
+			hasPermissionSpy: jest.fn(),
+			signInSpy: jest.fn(),
+			signOutSpy: jest.fn(),
+			authenticationResponse: new BehaviorSubject(NgxAuthenticationResponseMock),
+			hasAuthenticated: new BehaviorSubject('signed-in'),
+		}),
+	],
+});
+```
+
+The response types used by these mocks come from `@ibenvandeveire/types-authentication`. See the [types-authentication](types‐authentication.md) documentation for more information on the shared types.
 

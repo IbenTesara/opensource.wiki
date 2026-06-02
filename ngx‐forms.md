@@ -228,6 +228,34 @@ By default, the directive only renders a single error, the first one that gets p
 
 We can either provide a specific number of errors we wish to see or provide the option `all` to see all errors.
 
+The optional `location` property determines whether the error is rendered `before` or `after` the input element. By default, errors are rendered after the input.
+
+***
+
+### Dynamic form
+
+The `NgxDynamicFormComponent` allows you to render different input components dynamically based on a provided `key`. This is useful when the type of input depends on runtime data.
+
+#### Configuration
+
+Provide a record that maps keys to components extending `NgxDynamicFormInputComponent` using `provideNgxDynamicFormConfiguration` in your providers array.
+
+```ts
+providers: [
+	provideNgxDynamicFormConfiguration({
+		text: TextFormComponent,
+		textField: TextFieldFormComponent,
+	}),
+];
+```
+
+#### Implementation
+
+Use the `ngx-dynamic-form` component as a `ControlValueAccessor` within your form and pass the required `key` input. Optionally pass `options` to forward data to the rendered input component.
+
+```html
+<ngx-dynamic-form formControlName="field" key="text" />
+```
 
 ***
 
@@ -291,3 +319,9 @@ A validator that checks whether a date falls between a provided range. The start
 #### set/clearFormError
 
 In custom validators, it is often useful to be able to quickly add or remove a specific error from the control. Using the `setFormError` we can easily set a specific error on a control, whilst `clearFormError` will remove said error.
+
+#### decimalsAfterComma
+
+A control validator that checks whether the inputted value exceeds the maximum number of decimals after the comma.
+
+Returns an `invalidDecimalsAfterComma` error on the control when the limit is exceeded.

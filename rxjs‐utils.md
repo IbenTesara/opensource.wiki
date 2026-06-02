@@ -177,6 +177,57 @@ import { combineBooleans } from '@ibenvandeveire/rxjs-utils';
 import { of } from 'rxjs';
 
 combineBooleans([of(true), of(false)]).subscribe((result) => {
-	// => result: true
+	// => result: false
 });
+```
+
+***
+
+### Array operators
+
+A set of operators that work on observables emitting arrays. Each operator returns an empty array when the source emits `undefined`.
+
+#### mapArray
+
+Maps each item in the emitted array using the provided map function.
+
+```typescript
+import { mapArray } from '@ibenvandeveire/rxjs-utils';
+import { of } from 'rxjs';
+
+of([{ id: 1 }, { id: 2 }])
+	.pipe(mapArray((item) => item.id))
+	.subscribe((result) => {
+		// => result: [1, 2]
+	});
+```
+
+#### sortArray
+
+Sorts the emitted array using an optional compare function. When omitted, elements are sorted in ascending order.
+
+```typescript
+import { sortArray } from '@ibenvandeveire/rxjs-utils';
+import { of } from 'rxjs';
+
+of([3, 1, 2])
+	.pipe(sortArray((a, b) => a - b))
+	.subscribe((result) => {
+		// => result: [1, 2, 3]
+	});
+```
+
+#### sliceArray
+
+Returns a slice of the emitted array based on the provided start and end indices.
+
+```typescript
+import { sliceArray } from '@ibenvandeveire/rxjs-utils';
+import { of } from 'rxjs';
+
+of([1, 2, 3, 4, 5])
+	.pipe(sliceArray(1, 4))
+	.subscribe((result) => {
+		// => result: [2, 3, 4]
+	});
 ```

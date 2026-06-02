@@ -63,9 +63,9 @@ On top of that, we get a series of default selectors corresponding with the afor
 | selectError| Selects the error state of the provided data from the store |
 | selectErrorMessage| Selects the provided error data of the provided data from the store |
 
-When using `createEntityStoreAssets`, we use `@ngrx/entity` as a base to save data in array form. We strongly suggest using `EntityStoreAssets` for arrays, as `@ngrx/entity` has several optimized methods to handle arrays.
+When using `createEntityAdapterStoreAssets`, we use `@ngrx/entity` as a base to save data in array form. We strongly suggest using `EntityStoreAssets` for arrays, as `@ngrx/entity` has several optimized methods to handle arrays.
 
-Using `createEntityStoreAssets` will provide you with the following actions and corresponding reducers.
+Using `createEntityAdapterStoreAssets` will provide you with the following actions and corresponding reducers.
 | Action | |
 |--|--|
 | set| Sets the provided data in the store |
@@ -195,7 +195,7 @@ const state = storeStateService.state;
 
 ### Signals
 
-As `@ngrx`has provided a Signal based store, `@ngx-store` has provided a similar implementation for SignalStores. This process consists of 4 steps, each documented below.
+As `@ngrx`has provided a Signal based store, `@ibenvandeveire/ngx-store` has provided a similar implementation for SignalStores. This process consists of 4 steps, each documented below.
 
 #### Create store
 
@@ -252,7 +252,7 @@ providers: [provideNgxSignalStore(TestStore)]
 
 #### Inject store
 
-Once you've provided the store, you can inject it using the `injectNxSignalStore` method. Whilst we strongly suggest using the `NgxSignalStoreService`, this can be used in case you want to use the store on a component level only.
+Once you've provided the store, you can inject it using the `injectNgxSignalStore` method. Whilst we strongly suggest using the `NgxSignalStoreService`, this can be used in case you want to use the store on a component level only.
 
 ```ts
 public store: NgxSignalStore<StoreState> = injectNgxSignalStore(TestStore);

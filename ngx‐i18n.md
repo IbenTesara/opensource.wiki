@@ -34,7 +34,7 @@ The `ngx-i18n` package allows for multiple translation files to be loaded in for
 These paths are simply a path to a JSON file with translations, ending with a slash.
 
 ### Root
-When setting up the `ngx-i18n` package, we start by providing the necessary configuration in the root of the application. We strongly advice to do this in the `app.config.ts``.
+When setting up the `ngx-i18n` package, we start by providing the necessary configuration in the root of the application. We strongly advice to do this in the `app.config.ts`.
 
 ```ts
 providers:[
@@ -62,7 +62,7 @@ export const TestRoutes: Routes = [
 			path: '',
 			component: TestComponent,
 		},
-		['./i18n/test/', ./i18n/shared/]
+		['./i18n/test/', './i18n/shared/']
 	),
 ];
 ```
@@ -88,5 +88,49 @@ In some setups, the base route of the application does not have a component and 
     canActivate: [NgxI18nGuard],
     loadChildren: () => import('../feature/feature.routes').then((m) => m.FeatureRoutes),
 },
+```
+
+***
+
+## Translation loader
+
+When using `provideWithTranslations`, the `NgxI18nTranslationLoaderGuard` is automatically added to the route. This guard resolves all translation files for the provided paths before the route is activated.
+
+Behind the scenes, the guard uses the `NgxI18nMultiTranslationHttpLoader`, which loads multiple JSON files in parallel and merges them into a single translation object. Already loaded files are reused, so shared translation paths are only fetched once.
+
+### NgxI18nLoadingService
+
+The `NgxI18nLoadingService` exposes loading state while translation files are being fetched. This can be used to show a loading indicator during language switches or initial load.
+
+### Custom client
+
+When translations are not served as static JSON files, you can provide a custom client by passing a `client` type to `provideNgxI18nConfiguration`. The client must extend `NgxI18nAbstractClient` and implement the method to fetch translations for a given language and path.
+
+```ts
+provideNgxI18nConfiguration({
+	defaultAssetPaths: ['./i18n/core/'],
+	availableLanguages: ['en'],
+	defaultLanguage: 'en',
+	client: CustomI18nClient,
+}),
+```
+
+***
+
+## Mocks
+
+For testing purposes, `@ibenvandeveire/ngx-i18n` provides mocks for the i18n services.
+
+| Mock | Description |
+| ---- | ----------- |
+| `NgxI18nRootServiceMock` | A mock implementation of the `NgxI18nRootService` |
+| `NgxI18nServiceMock` | A mock implementation of the `NgxI18nService` |
+
+```ts
+import { NgxI18nRootServiceMock } from '@ibenvandeveire/ngx-i18n';
+
+providers: [
+	NgxI18nRootServiceMock(jest.fn(), 'en'),
+],
 ```
 
