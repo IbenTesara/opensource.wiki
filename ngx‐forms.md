@@ -325,3 +325,81 @@ In custom validators, it is often useful to be able to quickly add or remove a s
 A control validator that checks whether the inputted value exceeds the maximum number of decimals after the comma.
 
 Returns an `invalidDecimalsAfterComma` error on the control when the limit is exceeded.
+
+***
+
+### Form Utility Functions
+
+The package provides standalone utility functions to manipulate and inspect Angular Reactive Forms.
+
+#### provideNgxFormErrorsConfiguration
+
+A provider helper function to configure global form error messages and display rules.
+
+```typescript
+import { provideNgxFormErrorsConfiguration } from '@ibenvandeveire/ngx-forms';
+
+providers: [
+	provideNgxFormErrorsConfiguration({
+		errors: {
+			required: 'This is a required field.',
+			email: 'This field is not a valid email address.',
+		},
+		showWhen: 'touched',
+	}),
+]
+```
+
+#### updateAllValueAndValidity
+
+Recursively triggers `updateValueAndValidity` on a form control and all nested child controls in a `FormGroup` or `FormArray`.
+
+```typescript
+import { updateAllValueAndValidity } from '@ibenvandeveire/ngx-forms';
+
+updateAllValueAndValidity(this.formGroup);
+```
+
+#### deepUpdateValueAndValidity
+
+Recursively updates value and validity for a dictionary or array of `AbstractControl` items.
+
+```typescript
+import { deepUpdateValueAndValidity } from '@ibenvandeveire/ngx-forms';
+
+deepUpdateValueAndValidity(this.formGroup.controls);
+```
+
+#### markAllAsDirty
+
+Recursively marks a form control and all child controls in a `FormGroup` or `FormArray` as dirty.
+
+```typescript
+import { markAllAsDirty } from '@ibenvandeveire/ngx-forms';
+
+markAllAsDirty(this.formGroup.controls);
+```
+
+#### hasErrors
+
+Recursively checks whether a control or any of its child controls are invalid and contain validation errors.
+
+```typescript
+import { hasErrors } from '@ibenvandeveire/ngx-forms';
+
+if (hasErrors(this.formGroup)) {
+	// Handle invalid form state
+}
+```
+
+#### touchedEventListener
+
+Creates an `Observable<boolean>` that emits whenever a control's touched state changes.
+
+```typescript
+import { touchedEventListener } from '@ibenvandeveire/ngx-forms';
+
+touchedEventListener(this.control).subscribe((isTouched) => {
+	// React to touched state change
+});
+```

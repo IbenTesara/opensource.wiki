@@ -25,6 +25,8 @@ As `@ibenvandeveire/ngx-i18n` works with a modular approach, each feature has it
 
 However, the package also has a root service, `NgxI18nRootService`. Because whilst each feature will handle and load its own translations when needed, the application needs one single source of truth to which language is being used. This root service serves as this source of truth, and will also save the current language to the localStorage.
 
+Both services extend `NgxI18nAbstractService<Language>`, an abstract base class exposing the `currentLanguage` getter method.
+
 ## Setup
 
 ### Concept

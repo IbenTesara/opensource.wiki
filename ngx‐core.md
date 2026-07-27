@@ -193,3 +193,31 @@ export class YourComponent implements OnChanges {
 	}
 }
 ```
+
+***
+
+### Testing Mocks
+
+To simplify unit testing of components and services that rely on `NgxWindowService`, the package provides mock helpers compatible with both Jest and Jasmine.
+
+#### NgxWindowServiceMock
+
+`NgxWindowServiceMock` provides a mock implementation of `NgxWindowService`. You pass a spy function (such as `jest.fn()`) and an optional default width (defaults to `1200`).
+
+```typescript
+import { NgxWindowServiceMock } from '@ibenvandeveire/ngx-core';
+
+const mockWindowService = NgxWindowServiceMock(jest.fn(), 1440);
+```
+
+#### NgxWindowMock & NgxDocumentMock
+
+You can also create standalone mocks for window and document objects using `NgxWindowMock` and `NgxDocumentMock`.
+
+```typescript
+import { NgxWindowMock, NgxDocumentMock } from '@ibenvandeveire/ngx-core';
+
+const windowMock = NgxWindowMock(jest.fn());
+const documentMock = NgxDocumentMock(jest.fn());
+```
+
